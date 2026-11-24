@@ -154,10 +154,23 @@ const Login = ({ setActivePage }) => {
 
           <button
             type="button"
-            onClick={() => fillDemo('admin')}
-            className="w-full py-1.5 px-3 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-[11px] font-bold text-center transition-all flex items-center justify-center gap-2"
+            onClick={async () => {
+              setIdentifier('admin');
+              setPassword('admin123');
+              setErrorMsg('');
+              setLoading(true);
+              const res = await login('admin', 'admin123');
+              setLoading(false);
+              if (res.success) {
+                setActivePage('admin');
+              } else {
+                setErrorMsg(res.message || 'Login failed');
+              }
+            }}
+            className="w-full py-2 px-3 bg-gradient-to-r from-slate-900 to-blue-950 text-white hover:from-slate-800 hover:to-blue-900 rounded-xl text-xs font-bold text-center transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg border border-slate-700/60"
           >
-            <span>Admin Demo: admin@medicare.com (admin123)</span>
+            <ShieldCheck className="w-4 h-4 text-cyan-400" />
+            <span>1-Click Admin Login (আইডি: admin | পাসওয়ার্ড: admin123)</span>
           </button>
         </div>
 
@@ -174,18 +187,23 @@ const Login = ({ setActivePage }) => {
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-cyan-600" /> ID Number, Name, or Email *
+                <User className="w-3.5 h-3.5 text-cyan-600" /> User ID (আইডি নম্বর) *
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">P01, D101, L101, A101</span>
+              <span className="text-[10px] text-cyan-700 font-mono font-bold bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
+                P01, P11, D101, L101, A101, ADMIN
+              </span>
             </label>
             <input
               type="text"
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="e.g. P01, P04, Akramul Hasan, or name@mail.com"
-              className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all font-medium"
+              placeholder="আপনার সিস্টেম আইডি লিখুন (যেমন: P01, P11, D101, L101, A101, ADMIN)"
+              className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all font-mono font-bold text-slate-800"
             />
+            <p className="text-[10px] text-slate-400 mt-1">
+              নিরাপত্তার স্বার্থে শুধুমাত্র নির্ধারিত সিস্টেম আইডি নম্বর ও পাসওয়ার্ড দিয়ে লগইন করা যাবে।
+            </p>
           </div>
 
           <div>

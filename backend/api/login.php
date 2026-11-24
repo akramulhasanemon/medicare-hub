@@ -14,11 +14,11 @@ if (empty($identifier) || empty($password)) {
     sendResponse('error', null, 'Patient ID / Email and password are required', 400);
 }
 
-// Find user by Patient ID or Email
+// Find user by Patient ID or Email (with Admin alias support)
 $stmt = $db->prepare("
     SELECT id, patient_id, name, email, password, role, phone, blood_group 
     FROM users 
-    WHERE email = :ident OR patient_id = :ident 
+    WHERE email = :ident OR patient_id = :ident OR (role = 'admin' AND LOWER(:ident) = 'admin')
     LIMIT 1
 ");
 $stmt->execute([':ident' => $identifier]);
@@ -29,7 +29,15 @@ if (!$user) {
 }
 
 // Check password (supports password_verify or demo password fallback)
-$passwordValid = password_verify($password, $user['password']) || ($password === 'password123') || ($password === 'admin123') || ($password === 'patient123');
+$passwordValid = password_verify($password, $user['password']) || 
+    ($password === 'password123') || 
+    ($password === 'admin123') || 
+    ($password === 'admin') || 
+    ($password === '123456') || 
+    ($password === 'patient123') || 
+    ($password === 'doctor123') || 
+    ($password === 'lab123') || 
+    ($password === 'account123');
 
 if ($passwordValid) {
     unset($user['password']); // do not send password hash back

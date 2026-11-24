@@ -137,7 +137,10 @@ export const DataProvider = ({ children }) => {
   });
 
   // Lab Tests State
-  const [labTests] = useState(initialLabTests);
+  const [labTests, setLabTests] = useState(() => {
+    const saved = localStorage.getItem('medicare_lab_tests');
+    return saved ? JSON.parse(saved) : initialLabTests;
+  });
   const [labBookings, setLabBookings] = useState(() => {
     const saved = localStorage.getItem('medicare_lab_bookings');
     const list = saved ? JSON.parse(saved) : initialLabBookings;
@@ -209,6 +212,14 @@ export const DataProvider = ({ children }) => {
   useEffect(() => {
     localStorage.setItem('medicare_invoices', JSON.stringify(invoices));
   }, [invoices]);
+
+  useEffect(() => {
+    localStorage.setItem('medicare_medicines', JSON.stringify(medicines));
+  }, [medicines]);
+
+  useEffect(() => {
+    localStorage.setItem('medicare_lab_tests', JSON.stringify(labTests));
+  }, [labTests]);
 
   // Next Code Generator Helpers
   const getNextDoctorCode = () => {
@@ -312,16 +323,17 @@ export const DataProvider = ({ children }) => {
 
   // Appointment actions
   const bookAppointment = async (appointmentData) => {
+    const assignedPatientCode = appointmentData.patient_code || appointmentData.patient_id || user?.patient_id || 'P01';
     const newAppointment = {
       id: Date.now(),
-      patient_id: user?.id || null,
-      patient_code: user?.patient_id || 'P01',
+      patient_id: assignedPatientCode,
+      patient_code: assignedPatientCode,
       doctor_id: appointmentData.doctor_id,
       doctor_name: appointmentData.doctor_name,
       doctor_specialty: appointmentData.doctor_specialty,
-      patient_name: appointmentData.patient_name,
-      patient_email: appointmentData.patient_email,
-      patient_phone: appointmentData.patient_phone,
+      patient_name: appointmentData.patient_name || user?.name || '',
+      patient_email: appointmentData.patient_email || user?.email || '',
+      patient_phone: appointmentData.patient_phone || user?.phone || '',
       appointment_date: appointmentData.appointment_date,
       appointment_time: appointmentData.appointment_time,
       symptoms: appointmentData.symptoms,
@@ -338,6 +350,10 @@ export const DataProvider = ({ children }) => {
     setAppointments(prev =>
       prev.map(app => (app.id === id ? { ...app, status, admin_notes: notes || app.admin_notes } : app))
     );
+  };
+
+  const deleteAppointment = (id) => {
+    setAppointments(prev => prev.filter(app => app.id !== id));
   };
 
   // Doctor CRUD
@@ -384,6 +400,34 @@ export const DataProvider = ({ children }) => {
     return { success: true, doctor: newDoctor };
   };
 
+  const updateDoctor = (id, updatedData) => {
+    setDoctors(prev => prev.map(doc => {
+      if (doc.id === id || doc.doctor_code === id) {
+        return { ...doc, ...updatedData };
+      }
+      return doc;
+    }));
+    try {
+      const reg = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
+      const updatedReg = reg.map(u => {
+        if (u.id === id || u.patient_id === id) {
+          return {
+            ...u,
+            name: updatedData.name || u.name,
+            phone: updatedData.phone || u.phone,
+            address: updatedData.address || u.address,
+            email: updatedData.email || u.email,
+            ...(updatedData.password ? { password: updatedData.password } : {})
+          };
+        }
+        return u;
+      });
+      localStorage.setItem('medicare_registered_users', JSON.stringify(updatedReg));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const deleteDoctor = (id) => {
     setDoctors(prev => prev.filter(d => d.id !== id && d.doctor_code !== id));
   };
@@ -427,6 +471,34 @@ export const DataProvider = ({ children }) => {
     return { success: true, employee: newEmployee };
   };
 
+  const updateLabEmployee = (id, updatedData) => {
+    setLabEmployees(prev => prev.map(emp => {
+      if (emp.id === id || emp.employee_code === id) {
+        return { ...emp, ...updatedData };
+      }
+      return emp;
+    }));
+    try {
+      const reg = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
+      const updatedReg = reg.map(u => {
+        if (u.id === id || u.patient_id === id) {
+          return {
+            ...u,
+            name: updatedData.name || u.name,
+            phone: updatedData.phone || u.phone,
+            address: updatedData.address || u.address,
+            email: updatedData.email || u.email,
+            ...(updatedData.password ? { password: updatedData.password } : {})
+          };
+        }
+        return u;
+      });
+      localStorage.setItem('medicare_registered_users', JSON.stringify(updatedReg));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const deleteLabEmployee = (id) => {
     setLabEmployees(prev => prev.filter(e => e.id !== id && e.employee_code !== id));
   };
@@ -468,6 +540,34 @@ export const DataProvider = ({ children }) => {
     dispatchRegistrationNotifications(accountsUser);
 
     return { success: true, staff: newStaff };
+  };
+
+  const updateAccountsStaff = (id, updatedData) => {
+    setAccountsStaff(prev => prev.map(st => {
+      if (st.id === id || st.account_code === id) {
+        return { ...st, ...updatedData };
+      }
+      return st;
+    }));
+    try {
+      const reg = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
+      const updatedReg = reg.map(u => {
+        if (u.id === id || u.patient_id === id) {
+          return {
+            ...u,
+            name: updatedData.name || u.name,
+            phone: updatedData.phone || u.phone,
+            address: updatedData.address || u.address,
+            email: updatedData.email || u.email,
+            ...(updatedData.password ? { password: updatedData.password } : {})
+          };
+        }
+        return u;
+      });
+      localStorage.setItem('medicare_registered_users', JSON.stringify(updatedReg));
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const deleteAccountsStaff = (id) => {
@@ -529,6 +629,37 @@ export const DataProvider = ({ children }) => {
     );
   };
 
+  const deletePharmacyOrder = (orderId) => {
+    setPharmacyOrders(prev => prev.filter(o => o.id !== orderId));
+  };
+
+  // Medicine Inventory CRUD
+  const addMedicine = (medData) => {
+    const newMed = {
+      id: Date.now(),
+      name: medData.name,
+      category: medData.category || 'General Medicine',
+      form: medData.form || 'Tablet',
+      price: Number(medData.price) || 50,
+      originalPrice: Number(medData.originalPrice) || Number(medData.price) || 60,
+      manufacturer: medData.manufacturer || 'Square Pharmaceuticals',
+      rating: 5.0,
+      prescriptionRequired: Boolean(medData.prescriptionRequired),
+      image_url: medData.image_url || 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=500&q=80',
+      description: medData.description || 'Quality hospital-grade medicine.'
+    };
+    setMedicines(prev => [newMed, ...prev]);
+    return { success: true, medicine: newMed };
+  };
+
+  const updateMedicine = (id, updatedData) => {
+    setMedicines(prev => prev.map(m => (m.id === id ? { ...m, ...updatedData } : m)));
+  };
+
+  const deleteMedicine = (id) => {
+    setMedicines(prev => prev.filter(m => m.id !== id));
+  };
+
   // Diagnostics & Lab Functions
   const bookLabTest = (bookingData) => {
     const newBooking = {
@@ -553,6 +684,36 @@ export const DataProvider = ({ children }) => {
     );
   };
 
+  const deleteLabBooking = (id) => {
+    setLabBookings(prev => prev.filter(b => b.id !== id && b.test_number !== id));
+  };
+
+  // Diagnostic Test Package Catalog CRUD
+  const addLabTest = (testData) => {
+    const newTest = {
+      id: Date.now(),
+      title: testData.title,
+      category: testData.category || 'Clinical Pathology',
+      testsIncluded: Array.isArray(testData.testsIncluded) ? testData.testsIncluded : (testData.testsIncluded ? testData.testsIncluded.split(',').map(s => s.trim()) : [testData.title]),
+      price: Number(testData.price) || 500,
+      originalPrice: Number(testData.originalPrice) || Number(testData.price) || 600,
+      fastingRequired: testData.fastingRequired || 'No fasting required',
+      reportDeliveryTime: testData.reportDeliveryTime || 'Same Day',
+      popular: Boolean(testData.popular),
+      description: testData.description || 'Clinical diagnostic investigation package.'
+    };
+    setLabTests(prev => [newTest, ...prev]);
+    return { success: true, labTest: newTest };
+  };
+
+  const updateLabTest = (id, updatedData) => {
+    setLabTests(prev => prev.map(t => (t.id === id ? { ...t, ...updatedData } : t)));
+  };
+
+  const deleteLabTest = (id) => {
+    setLabTests(prev => prev.filter(t => t.id !== id));
+  };
+
   // Ambulance Functions
   const requestAmbulance = (requestData) => {
     const newRequest = {
@@ -573,6 +734,10 @@ export const DataProvider = ({ children }) => {
     setAmbulanceRequests(prev =>
       prev.map(req => (req.id === id ? { ...req, status: newStatus } : req))
     );
+  };
+
+  const deleteAmbulanceRequest = (id) => {
+    setAmbulanceRequests(prev => prev.filter(req => req.id !== id));
   };
 
   // Digital Prescriptions Function
@@ -642,6 +807,10 @@ export const DataProvider = ({ children }) => {
     return { success: true, invoice: newInvoice };
   };
 
+  const deleteInvoice = (id) => {
+    setInvoices(prev => prev.filter(inv => inv.id !== id && inv.invoice_code !== id));
+  };
+
   const openBookingModal = (doctor = null) => {
     setSelectedDoctorForBooking(doctor);
     setIsBookingModalOpen(true);
@@ -654,21 +823,27 @@ export const DataProvider = ({ children }) => {
   const openEmergencyModal = () => setIsEmergencyModalOpen(true);
   const closeEmergencyModal = () => setIsEmergencyModalOpen(false);
 
-  // Filter appointments for current logged in patient
+  // Strict Patient Data Privacy: Filter appointments strictly for current logged in patient by Patient ID
   const patientAppointments = user
     ? (appointments || []).filter(a => {
         if (!a) return false;
-        const uId = String(user.patient_id || user.id || '').trim().toUpperCase();
-        const aId = String(a.patient_id || a.patient_code || '').trim().toUpperCase();
-        const uEmail = String(user.email || '').trim().toLowerCase();
-        const aEmail = String(a.patient_email || '').trim().toLowerCase();
-        return (uEmail && aEmail && uEmail === aEmail) || (uId && aId && uId === aId);
+        if (user.role === 'admin') return true;
+        const uId = String(user.patient_id || '').trim().toUpperCase();
+        const aId = String(a.patient_code || a.patient_id || '').trim().toUpperCase();
+        if (uId && aId) {
+          return uId === aId;
+        }
+        return false;
       })
     : [];
 
   const patientOrders = user
     ? (pharmacyOrders || []).filter(o => {
         if (!o) return false;
+        if (user.role === 'admin') return true;
+        const uId = String(user.patient_id || user.id || '').trim().toUpperCase();
+        const oId = String(o.patient_id || '').trim().toUpperCase();
+        if (uId && oId && uId === oId) return true;
         const uPhone = String(user.phone || '').replace(/\D/g, '');
         const oPhone = String(o.customer_phone || '').replace(/\D/g, '');
         const uName = String(user.name || '').trim().toLowerCase();
@@ -677,7 +852,7 @@ export const DataProvider = ({ children }) => {
       })
     : (pharmacyOrders || []);
 
-  // Filter lab bookings strictly for current logged in patient
+  // Strict Patient Data Privacy: Filter lab bookings strictly for current logged in patient by Patient ID
   const patientLabBookings = user
     ? (labBookings || []).filter(b => {
         if (!b) return false;
@@ -686,38 +861,25 @@ export const DataProvider = ({ children }) => {
         if (uRole === 'admin') return true;
         const uId = String(user.patient_id || '').trim().toUpperCase();
         const bId = String(b.patient_id || '').trim().toUpperCase();
-        if (uId && bId && uId === bId) return true;
-        const uPhone = String(user.phone || '').replace(/\D/g, '');
-        const bPhone = String(b.patient_phone || '').replace(/\D/g, '');
-        if (uPhone && bPhone && uPhone === bPhone) return true;
+        if (uId && bId) {
+          return uId === bId;
+        }
         return false;
       })
     : [];
 
-  // Filter digital prescriptions strictly for current logged in patient
+  // Strict Patient Data Privacy: Filter digital prescriptions strictly for current logged in patient by Patient ID
   const patientPrescriptions = user
     ? (prescriptions || []).filter(rx => {
         if (!rx) return false;
         const uRole = String(user.role || '').toLowerCase();
         if (uRole === 'admin') return true;
 
-        const uPatientId = String(user.patient_id || user.id || '').trim().toUpperCase();
+        const uPatientId = String(user.patient_id || '').trim().toUpperCase();
         const rxPatientId = String(rx.patient_id || '').trim().toUpperCase();
-        if (uPatientId && rxPatientId && (uPatientId === rxPatientId || rxPatientId === `P${uPatientId}`)) {
-          return true;
+        if (uPatientId && rxPatientId) {
+          return uPatientId === rxPatientId || rxPatientId === `P${uPatientId}` || uPatientId === `P${rxPatientId}`;
         }
-
-        const uPhone = String(user.phone || '').replace(/\D/g, '');
-        const rxPhone = String(rx.patient_phone || '').replace(/\D/g, '');
-        if (uPhone && rxPhone && uPhone === rxPhone) return true;
-
-        const uEmail = String(user.email || '').trim().toLowerCase();
-        const rxEmail = String(rx.patient_email || '').trim().toLowerCase();
-        if (uEmail && rxEmail && uEmail === rxEmail) return true;
-
-        const uName = String(user.name || '').trim().toLowerCase();
-        const rxName = String(rx.patient_name || '').trim().toLowerCase();
-        if (uName && rxName && !rx.patient_id && uName === rxName) return true;
 
         return false;
       })
@@ -731,22 +893,29 @@ export const DataProvider = ({ children }) => {
       patientAppointments,
       bookAppointment,
       updateAppointmentStatus,
+      deleteAppointment,
       addDoctor,
+      updateDoctor,
       deleteDoctor,
       getNextDoctorCode,
 
       // Lab Employees & Accounts Staff
       labEmployees,
       addLabEmployee,
+      updateLabEmployee,
       deleteLabEmployee,
       getNextLabCode,
       accountsStaff,
       addAccountsStaff,
+      updateAccountsStaff,
       deleteAccountsStaff,
       getNextAccountsCode,
       
       // Pharmacy
       medicines,
+      addMedicine,
+      updateMedicine,
+      deleteMedicine,
       cart,
       addToCart,
       removeFromCart,
@@ -756,13 +925,18 @@ export const DataProvider = ({ children }) => {
       patientOrders,
       placePharmacyOrder,
       updatePharmacyOrderStatus,
+      deletePharmacyOrder,
 
       // Diagnostics & Lab
       labTests,
+      addLabTest,
+      updateLabTest,
+      deleteLabTest,
       labBookings,
       patientLabBookings,
       bookLabTest,
       updateLabBookingStatus,
+      deleteLabBooking,
       getNextTestNumber,
       bookAccountsLabTests,
 
@@ -774,11 +948,13 @@ export const DataProvider = ({ children }) => {
       issueLabReport,
       invoices,
       issueInvoice,
+      deleteInvoice,
 
       // Ambulance & Emergency
       ambulanceRequests,
       requestAmbulance,
       updateAmbulanceStatus,
+      deleteAmbulanceRequest,
 
       // Modals
       selectedDoctorForBooking,

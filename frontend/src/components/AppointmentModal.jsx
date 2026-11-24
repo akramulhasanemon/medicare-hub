@@ -57,6 +57,8 @@ const AppointmentModal = ({ setActivePage }) => {
         doctor_id: doctor ? doctor.id : '',
         doctor_name: doctor ? doctor.name : '',
         doctor_specialty: doctor ? doctor.specialty : '',
+        patient_id: user ? (user.patient_id || user.id) : 'P01',
+        patient_code: user ? (user.patient_id || user.id) : 'P01',
         patient_name: user ? user.name : '',
         patient_email: user ? user.email : '',
         patient_phone: user ? (user.phone || '01811112233') : '',

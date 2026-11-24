@@ -206,21 +206,10 @@ const DoctorPortal = ({ setActivePage }) => {
     e.preventDefault();
     if (!activePrescriptionModal) return;
 
-    // Accurately resolve patient permanent ID (P01, P02, etc.)
-    let resolvedPatientId = activePrescriptionModal.patient_code || 
-      (typeof activePrescriptionModal.patient_id === 'string' && activePrescriptionModal.patient_id.startsWith('P') ? activePrescriptionModal.patient_id : null);
-    
-    if (!resolvedPatientId) {
-      try {
-        const reg = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
-        const u = reg.find(user => 
-          (user.phone && activePrescriptionModal.patient_phone && user.phone === activePrescriptionModal.patient_phone) ||
-          (user.email && activePrescriptionModal.patient_email && user.email.toLowerCase() === activePrescriptionModal.patient_email.toLowerCase()) ||
-          (user.name && activePrescriptionModal.patient_name && user.name.toLowerCase() === activePrescriptionModal.patient_name.toLowerCase())
-        );
-        if (u && u.patient_id) resolvedPatientId = u.patient_id;
-      } catch (e) {}
-    }
+    // Accurately resolve patient permanent ID (P01, P02, P11, etc.) directly from appointment
+    const resolvedPatientId = activePrescriptionModal.patient_code || 
+      (typeof activePrescriptionModal.patient_id === 'string' && activePrescriptionModal.patient_id.startsWith('P') ? activePrescriptionModal.patient_id : null) ||
+      'P01';
 
     const rxData = {
       appointment_id: activePrescriptionModal.id,

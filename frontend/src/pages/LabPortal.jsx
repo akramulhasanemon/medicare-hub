@@ -187,19 +187,25 @@ const LabPortal = ({ setActivePage }) => {
     );
   });
 
-  // Filtered reports for TAB 2 (Verified Diagnostic Reports Archive)
-  const filteredReports = labReports.filter(rep => {
-    if (!reportSearchTerm.trim()) return true;
-    const q = reportSearchTerm.toLowerCase().trim();
-    return (
-      (rep.report_code && rep.report_code.toLowerCase().includes(q)) ||
-      (rep.patient_id && rep.patient_id.toLowerCase().includes(q)) ||
-      (rep.patient_name && rep.patient_name.toLowerCase().includes(q)) ||
-      (rep.test_name && rep.test_name.toLowerCase().includes(q)) ||
-      (rep.patient_phone && rep.patient_phone.includes(q)) ||
-      (rep.test_number && String(rep.test_number).toLowerCase().includes(q))
-    );
-  });
+  // Filtered reports for TAB 2 (Verified Diagnostic Reports Archive) - sorted latest first
+  const filteredReports = [...labReports]
+    .sort((a, b) => {
+      const timeA = typeof a.id === 'number' ? a.id : 0;
+      const timeB = typeof b.id === 'number' ? b.id : 0;
+      return timeB - timeA;
+    })
+    .filter(rep => {
+      if (!reportSearchTerm.trim()) return true;
+      const q = reportSearchTerm.toLowerCase().trim();
+      return (
+        (rep.report_code && rep.report_code.toLowerCase().includes(q)) ||
+        (rep.patient_id && rep.patient_id.toLowerCase().includes(q)) ||
+        (rep.patient_name && rep.patient_name.toLowerCase().includes(q)) ||
+        (rep.test_name && rep.test_name.toLowerCase().includes(q)) ||
+        (rep.patient_phone && rep.patient_phone.includes(q)) ||
+        (rep.test_number && String(rep.test_number).toLowerCase().includes(q))
+      );
+    });
 
   // Auto-Match detector for immediate highlight card in Requests tab
   const matchedTestOrPatient = (() => {
@@ -254,18 +260,213 @@ const LabPortal = ({ setActivePage }) => {
     return null;
   })();
 
+  // Dynamic Test Templates Resolver - ensures CBC shows only CBC, Creatinine shows only Creatinine, etc.
+  const getTestTemplate = (rawTestName = '') => {
+    const name = String(rawTestName).toLowerCase().trim();
+
+    // 1. Serum Creatinine / Kidney Function alone
+    if (name.includes('creatinin') && !name.includes('full body') && !name.includes('executive')) {
+      return {
+        testName: rawTestName || 'Serum Creatinine (Kidney Function)',
+        specimen: 'Venous Blood (Serum)',
+        parameters: [
+          { parameter: 'Serum Creatinine', result: '1.0', unit: 'mg/dL', reference: '0.7 - 1.3 mg/dL', flag: 'NORMAL' }
+        ],
+        impression: 'Serum creatinine level is normal. Glomerular filtration and renal clearance function are satisfactory.'
+      };
+    }
+
+    // 2. Complete Blood Count / CBC / Hemoglobin / ESR alone
+    if ((name.includes('cbc') || name.includes('blood count') || name.includes('hemoglobin') || name.includes('esr')) && !name.includes('urine') && !name.includes('full body') && !name.includes('executive')) {
+      return {
+        testName: rawTestName || 'Complete Blood Count (CBC) with ESR',
+        specimen: 'Whole Blood (EDTA)',
+        parameters: [
+          { parameter: 'Hemoglobin (Hb)', result: '14.2', unit: 'g/dL', reference: '13.0 - 17.5 g/dL', flag: 'NORMAL' },
+          { parameter: 'Total WBC Count', result: '7,800', unit: '/cu.mm', reference: '4,000 - 11,000 /cu.mm', flag: 'NORMAL' },
+          { parameter: 'Platelet Count', result: '240,000', unit: '/cu.mm', reference: '150,000 - 450,000 /cu.mm', flag: 'NORMAL' },
+          { parameter: 'ESR (Westergren)', result: '12', unit: 'mm in 1st hr', reference: '0 - 15 mm', flag: 'NORMAL' },
+          { parameter: 'RBC Count', result: '4.8', unit: 'million/uL', reference: '4.5 - 5.9 million/uL', flag: 'NORMAL' }
+        ],
+        impression: 'Normal hematological profile. No acute infection, leukocytosis, or anemia detected.'
+      };
+    }
+
+    // 3. Routine Clinical Diagnostic Package (CBC & Urine R/E Combo)
+    if ((name.includes('cbc') && name.includes('urine')) || name.includes('routine clinical diagnostic package')) {
+      return {
+        testName: rawTestName || 'Routine Clinical Diagnostic Package (CBC & Urine R/E)',
+        specimen: 'Whole Blood (EDTA) & Fresh Urine',
+        parameters: [
+          { parameter: 'Hemoglobin (Hb)', result: '13.8', unit: 'g/dL', reference: '13.0 - 17.5 g/dL', flag: 'NORMAL' },
+          { parameter: 'Total WBC Count', result: '7,400', unit: '/cu.mm', reference: '4,000 - 11,000 /cu.mm', flag: 'NORMAL' },
+          { parameter: 'Platelet Count', result: '250,000', unit: '/cu.mm', reference: '150,000 - 450,000 /cu.mm', flag: 'NORMAL' },
+          { parameter: 'ESR (Westergren)', result: '10', unit: 'mm in 1st hr', reference: '0 - 15 mm', flag: 'NORMAL' },
+          { parameter: 'Urine Pus Cells', result: '2-3', unit: '/HPF', reference: '0 - 5 /HPF', flag: 'NORMAL' },
+          { parameter: 'Urine Sugar / Albumin', result: 'Nil', unit: '', reference: 'Nil', flag: 'NORMAL' }
+        ],
+        impression: 'Hematological and urine routine parameters are within normal biological limits.'
+      };
+    }
+
+    // 4. Urine Routine / Urine R/E alone
+    if (name.includes('urine')) {
+      return {
+        testName: rawTestName || 'Urine Routine & Microscopic Examination (R/E)',
+        specimen: 'Fresh Mid-Stream Urine',
+        parameters: [
+          { parameter: 'Physical: Color & Clarity', result: 'Pale Yellow, Clear', unit: '', reference: 'Pale Yellow, Clear', flag: 'NORMAL' },
+          { parameter: 'Pus Cells (WBC)', result: '2-3', unit: '/HPF', reference: '0 - 5 /HPF', flag: 'NORMAL' },
+          { parameter: 'Epithelial Cells', result: '1-2', unit: '/HPF', reference: 'Occasional (0-4 /HPF)', flag: 'NORMAL' },
+          { parameter: 'RBC', result: 'Nil', unit: '/HPF', reference: 'Nil', flag: 'NORMAL' },
+          { parameter: 'Protein / Albumin', result: 'Nil', unit: '', reference: 'Nil', flag: 'NORMAL' },
+          { parameter: 'Glucose / Sugar', result: 'Nil', unit: '', reference: 'Nil', flag: 'NORMAL' }
+        ],
+        impression: 'Routine and microscopic examination of urine reveals no significant abnormality or active infection.'
+      };
+    }
+
+    // 5. Lipid Profile / Cholesterol
+    if (name.includes('lipid') || name.includes('cholesterol') || name.includes('triglyceride')) {
+      return {
+        testName: rawTestName || 'Lipid Profile (Fasting Serum)',
+        specimen: 'Venous Blood (Fasting Serum)',
+        parameters: [
+          { parameter: 'Total Cholesterol', result: '185', unit: 'mg/dL', reference: '< 200 mg/dL', flag: 'NORMAL' },
+          { parameter: 'HDL Cholesterol (Good)', result: '48', unit: 'mg/dL', reference: '> 40 mg/dL', flag: 'NORMAL' },
+          { parameter: 'LDL Cholesterol (Bad)', result: '110', unit: 'mg/dL', reference: '< 100 mg/dL', flag: 'BORDERLINE' },
+          { parameter: 'Triglycerides', result: '145', unit: 'mg/dL', reference: '< 150 mg/dL', flag: 'NORMAL' }
+        ],
+        impression: 'Lipid profile shows borderline LDL with normal Total Cholesterol and Triglycerides.'
+      };
+    }
+
+    // 6. Blood Glucose / Sugar / FBS / 2HABF / RBS
+    if ((name.includes('glucose') || name.includes('sugar') || name.includes('fbs') || name.includes('rbs') || name.includes('diabetes')) && !name.includes('hba1c')) {
+      return {
+        testName: rawTestName || 'Fasting Blood Sugar (FBS)',
+        specimen: 'Fluoride Plasma / Venous Blood',
+        parameters: [
+          { parameter: 'Fasting Blood Sugar (FBS)', result: '5.4', unit: 'mmol/L', reference: '4.0 - 6.0 mmol/L', flag: 'NORMAL' }
+        ],
+        impression: 'Fasting glycemic level is within normal physiologic limits.'
+      };
+    }
+
+    // 7. HbA1c
+    if (name.includes('hba1c')) {
+      return {
+        testName: rawTestName || 'HbA1c (Glycated Hemoglobin)',
+        specimen: 'Whole Blood (EDTA)',
+        parameters: [
+          { parameter: 'HbA1c (Glycated Hemoglobin)', result: '5.5', unit: '%', reference: '< 5.7% (Non-Diabetic)', flag: 'NORMAL' },
+          { parameter: 'Estimated Average Glucose (eAG)', result: '111', unit: 'mg/dL', reference: '< 117 mg/dL', flag: 'NORMAL' }
+        ],
+        impression: 'Satisfactory three-month glycemic control within non-diabetic reference range.'
+      };
+    }
+
+    // 8. Liver Function / LFT / SGPT / ALT / Bilirubin
+    if (name.includes('liver') || name.includes('lft') || name.includes('sgpt') || name.includes('alt') || name.includes('bilirubin')) {
+      return {
+        testName: rawTestName || 'Liver Function Test (LFT Profile)',
+        specimen: 'Venous Blood (Serum)',
+        parameters: [
+          { parameter: 'SGPT / ALT', result: '32', unit: 'U/L', reference: '< 45 U/L', flag: 'NORMAL' },
+          { parameter: 'SGOT / AST', result: '28', unit: 'U/L', reference: '< 40 U/L', flag: 'NORMAL' },
+          { parameter: 'Serum Bilirubin (Total)', result: '0.8', unit: 'mg/dL', reference: '0.2 - 1.2 mg/dL', flag: 'NORMAL' },
+          { parameter: 'Alkaline Phosphatase (ALP)', result: '85', unit: 'U/L', reference: '40 - 130 U/L', flag: 'NORMAL' }
+        ],
+        impression: 'Hepatic enzymes and bilirubin markers are within normal physiological limits.'
+      };
+    }
+
+    // 9. Thyroid / TSH / Hormone
+    if (name.includes('thyroid') || name.includes('tsh') || name.includes('hormone')) {
+      return {
+        testName: rawTestName || 'Thyroid Stimulating Hormone (TSH)',
+        specimen: 'Venous Blood (Serum)',
+        parameters: [
+          { parameter: 'TSH (Thyroid Stimulating Hormone)', result: '2.4', unit: 'uIU/mL', reference: '0.4 - 4.2 uIU/mL', flag: 'NORMAL' },
+          { parameter: 'Free T4 (FT4)', result: '1.2', unit: 'ng/dL', reference: '0.8 - 1.8 ng/dL', flag: 'NORMAL' }
+        ],
+        impression: 'Euthyroid state. Thyroid function parameters are within optimal biological range.'
+      };
+    }
+
+    // 10. Serum Electrolytes
+    if (name.includes('electrolyte') || name.includes('sodium') || name.includes('potassium')) {
+      return {
+        testName: rawTestName || 'Serum Electrolytes Profile',
+        specimen: 'Venous Blood (Serum)',
+        parameters: [
+          { parameter: 'Serum Sodium (Na+)', result: '140', unit: 'mmol/L', reference: '135 - 145 mmol/L', flag: 'NORMAL' },
+          { parameter: 'Serum Potassium (K+)', result: '4.2', unit: 'mmol/L', reference: '3.5 - 5.0 mmol/L', flag: 'NORMAL' },
+          { parameter: 'Serum Chloride (Cl-)', result: '102', unit: 'mmol/L', reference: '96 - 106 mmol/L', flag: 'NORMAL' }
+        ],
+        impression: 'Serum electrolytes balance is within normal homeostatic range.'
+      };
+    }
+
+    // 11. Vitamin D / Vitamin D3
+    if (name.includes('vitamin d') || name.includes('vit d') || name.includes('d3')) {
+      return {
+        testName: rawTestName || 'Serum 25-OH Vitamin D3',
+        specimen: 'Venous Blood (Serum)',
+        parameters: [
+          { parameter: '25-OH Vitamin D Total', result: '38.5', unit: 'ng/mL', reference: '30 - 100 ng/mL (Sufficient)', flag: 'NORMAL' }
+        ],
+        impression: 'Optimal serum Vitamin D concentration. Adequate bone and immune status.'
+      };
+    }
+
+    // 12. Dengue / NS1 / Serology
+    if (name.includes('dengue') || name.includes('ns1')) {
+      return {
+        testName: rawTestName || 'Dengue NS1 Antigen & Antibody Panel',
+        specimen: 'Venous Blood (Serum)',
+        parameters: [
+          { parameter: 'Dengue NS1 Antigen', result: 'Negative', unit: '', reference: 'Negative', flag: 'NORMAL' },
+          { parameter: 'Dengue IgM Antibody', result: 'Negative', unit: '', reference: 'Negative', flag: 'NORMAL' },
+          { parameter: 'Dengue IgG Antibody', result: 'Negative', unit: '', reference: 'Negative', flag: 'NORMAL' }
+        ],
+        impression: 'No serological evidence of acute or recent Dengue virus infection detected.'
+      };
+    }
+
+    // 13. Cardiac / ECG / Echo
+    if (name.includes('ecg') || name.includes('echo') || name.includes('cardiac')) {
+      return {
+        testName: rawTestName || 'Electrocardiogram (ECG / EKG)',
+        specimen: 'Digital Diagnostic Tracing',
+        parameters: [
+          { parameter: 'Heart Rate & Rhythm', result: '74 bpm, Normal Sinus Rhythm', unit: '', reference: '60 - 100 bpm', flag: 'NORMAL' },
+          { parameter: 'PR & QRS Interval', result: 'Normal Duration', unit: '', reference: 'PR: 0.12-0.20s, QRS: < 0.12s', flag: 'NORMAL' },
+          { parameter: 'ST-T Segment', result: 'No ST elevation or depression', unit: '', reference: 'Isoelectric', flag: 'NORMAL' }
+        ],
+        impression: 'Normal electrocardiographic tracing. No acute ischemic or conduction disturbance seen.'
+      };
+    }
+
+    // Default Fallback: Exactly 1 clean parameter matching that specific test name!
+    return {
+      testName: rawTestName || 'Diagnostic Laboratory Test',
+      specimen: rawTestName && rawTestName.toLowerCase().includes('urine') ? 'Urine Sample' : 'Venous Blood (Serum)',
+      parameters: [
+        { parameter: rawTestName || 'Test Finding', result: 'Normal / Negative', unit: '', reference: 'Within Normal Limits', flag: 'NORMAL' }
+      ],
+      impression: `Test findings for ${rawTestName || 'this diagnostic test'} are within standard clinical physiological biological limits.`
+    };
+  };
+
   const handleOpenReportModal = (booking) => {
     setSelectedBookingForReport(booking);
+    const template = getTestTemplate(booking.package_name || booking.test_name);
     setReportForm({
-      testName: booking.package_name,
-      specimen: booking.package_name.toLowerCase().includes('urine') ? 'Urine Sample' : 'Venous Blood (Serum)',
-      parameters: [
-        { parameter: 'Fasting Blood Glucose', result: '5.6', unit: 'mmol/L', reference: '4.0 - 6.0 mmol/L', flag: 'NORMAL' },
-        { parameter: 'Total Cholesterol', result: '190', unit: 'mg/dL', reference: '< 200 mg/dL', flag: 'NORMAL' },
-        { parameter: 'Serum Creatinine', result: '1.0', unit: 'mg/dL', reference: '0.7 - 1.3 mg/dL', flag: 'NORMAL' },
-        { parameter: 'SGPT / ALT', result: '32', unit: 'U/L', reference: '< 45 U/L', flag: 'NORMAL' }
-      ],
-      impression: `Test findings for ${booking.package_name} are within acceptable physiological biological limits.`
+      testName: template.testName,
+      specimen: template.specimen,
+      parameters: template.parameters,
+      impression: template.impression
     });
   };
 
@@ -309,6 +510,9 @@ const LabPortal = ({ setActivePage }) => {
     const res = issueLabReport(reportData);
     setSelectedBookingForReport(null);
     setViewingReport(res.report);
+    // Automatically switch activeTab to 'reports' (Verified Reports Archive) so the user immediately sees it in the archive
+    setActiveTab('reports');
+    setReportSearchTerm('');
   };
 
   return (
@@ -725,12 +929,21 @@ const LabPortal = ({ setActivePage }) => {
             </div>
 
             {filteredReports.length === 0 ? (
-              <div className="py-12 text-center text-slate-400 space-y-1">
-                <FileText className="w-8 h-8 mx-auto text-slate-300" />
+              <div className="py-12 text-center text-slate-400 space-y-2">
+                <FileText className="w-9 h-9 mx-auto text-slate-300" />
                 <p className="font-bold text-sm text-slate-600">কোনো ভেরিফাইড রিপোর্ট পাওয়া যায়নি</p>
                 <p className="text-xs">
-                  {reportSearchTerm ? `"${reportSearchTerm}" এর সাথে মিল রেখে কোনো রিপোর্ট নেই।` : 'ল্যাব টেস্ট থেকে রিপোর্ট সাবমিট করা হলে তা এখানে আর্কাইভে প্রদর্শিত হবে।'}
+                  {reportSearchTerm ? `"${reportSearchTerm}" এর সাথে মিল রেখে কোনো রিপোর্ট নেই।` : 'ল্যাব টেস্ট থেকে রিপোর্ট সাবমিট করা হলে তা এখানে আর্কাইভে স্থায়ীভাবে প্রদর্শিত হবে।'}
                 </p>
+                {reportSearchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setReportSearchTerm('')}
+                    className="mt-2 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg hover:bg-blue-100"
+                  >
+                    Clear Search Filter
+                  </button>
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1229,6 +1442,17 @@ const LabPortal = ({ setActivePage }) => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => {
+                    setViewingReport(null);
+                    setActiveTab('reports');
+                    setReportSearchTerm('');
+                  }}
+                  className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold transition-all shadow-sm"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Archive (আর্কাইভে যান)
+                </button>
+                <button
+                  type="button"
                   onClick={() => window.print()}
                   className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-bold"
                 >
@@ -1236,7 +1460,10 @@ const LabPortal = ({ setActivePage }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setViewingReport(null)}
+                  onClick={() => {
+                    setViewingReport(null);
+                    setActiveTab('reports');
+                  }}
                   className="flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold transition-all shadow-sm"
                 >
                   <X className="w-4 h-4" />
@@ -1338,6 +1565,18 @@ const LabPortal = ({ setActivePage }) => {
               <div className="flex items-center gap-2.5 w-full sm:w-auto">
                 <button
                   type="button"
+                  onClick={() => {
+                    setViewingReport(null);
+                    setActiveTab('reports');
+                    setReportSearchTerm('');
+                  }}
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors shadow-sm"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Go to Archive (আর্কাইভ দেখুন)</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => window.print()}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors shadow-sm"
                 >
@@ -1345,7 +1584,10 @@ const LabPortal = ({ setActivePage }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setViewingReport(null)}
+                  onClick={() => {
+                    setViewingReport(null);
+                    setActiveTab('reports');
+                  }}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md shadow-rose-600/20 transition-all"
                 >
                   <X className="w-4 h-4" />
