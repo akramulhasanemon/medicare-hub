@@ -1,110 +1,21 @@
+import { curatedDoctors } from './curatedDoctorsData';
+
 export const initialDepartments = [
   { id: 1, name: "Cardiology", desc: "Expert heart & cardiovascular care", icon: "HeartPulse" },
   { id: 2, name: "Neurology", desc: "Advanced brain & nervous system care", icon: "Brain" },
   { id: 3, name: "Pediatrics", desc: "Comprehensive infant & child healthcare", icon: "Baby" },
   { id: 4, name: "Orthopedics", desc: "Joint, bone & sports injury specialists", icon: "Activity" },
   { id: 5, name: "Dermatology", desc: "Modern laser, skin & hair therapy", icon: "Sparkles" },
-  { id: 6, name: "General Medicine", desc: "Primary healthcare & diagnostics", icon: "Stethoscope" }
+  { id: 6, name: "General Medicine", desc: "Primary healthcare & diagnostics", icon: "Stethoscope" },
+  { id: 7, name: "Gynecology & Obs", desc: "Women health, pregnancy & maternity", icon: "Users" },
+  { id: 8, name: "Gastroenterology", desc: "Digestive system & liver care", icon: "ShieldAlert" },
+  { id: 9, name: "ENT (Ear, Nose, Throat)", desc: "Head, neck, ear & throat specialists", icon: "Stethoscope" },
+  { id: 10, name: "Nephrology & Urology", desc: "Kidney, bladder & renal health", icon: "Activity" },
+  { id: 11, name: "Oncology", desc: "Comprehensive cancer therapy & care", icon: "Award" },
+  { id: 12, name: "Hematology", desc: "Blood disorders, thalassemia & anemia", icon: "HeartPulse" }
 ];
 
-export const initialDoctors = [
-  {
-    id: 1,
-    doctor_code: "D101",
-    name: "Prof. Dr. Mahfuzur Rahman",
-    specialty: "Cardiologist",
-    department_id: 1,
-    qualification: "MBBS, FCPS (Cardiology), FACC (USA)",
-    experience_years: 16,
-    consultation_fee: 1200,
-    available_days: "Sat, Mon, Wed",
-    available_time: "05:00 PM - 09:00 PM",
-    rating: 4.9,
-    reviewsCount: 142,
-    bio: "Senior Consultant Cardiologist with over 16 years of clinical excellence in invasive and non-invasive cardiac care.",
-    image_url: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    id: 2,
-    doctor_code: "D102",
-    name: "Dr. Sarah Tasnim",
-    specialty: "Neurologist",
-    department_id: 2,
-    qualification: "MBBS, MD (Neurology), PhD",
-    experience_years: 10,
-    consultation_fee: 1000,
-    available_days: "Sun, Tue, Thu",
-    available_time: "04:00 PM - 08:00 PM",
-    rating: 4.8,
-    reviewsCount: 98,
-    bio: "Specialized in stroke management, epilepsy, and migraine treatment with compassionate patient-centric approach.",
-    image_url: "https://images.unsplash.com/photo-1594824813512-32b0c34a2618?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    id: 3,
-    doctor_code: "D103",
-    name: "Dr. Tanvir Ahmed",
-    specialty: "Pediatrician",
-    department_id: 3,
-    qualification: "MBBS, DCH, FCPS (Pediatrics)",
-    experience_years: 8,
-    consultation_fee: 800,
-    available_days: "Sat to Thu",
-    available_time: "06:00 PM - 10:00 PM",
-    rating: 4.9,
-    reviewsCount: 215,
-    bio: "Dedicated child specialist focusing on neonatology, childhood nutrition, immunization, and developmental disorders.",
-    image_url: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    id: 4,
-    doctor_code: "D104",
-    name: "Dr. Nusrat Jahan",
-    specialty: "Dermatologist",
-    department_id: 5,
-    qualification: "MBBS, DDV, FCPS",
-    experience_years: 9,
-    consultation_fee: 900,
-    available_days: "Sat, Sun, Tue, Wed",
-    available_time: "03:00 PM - 07:00 PM",
-    rating: 4.7,
-    reviewsCount: 88,
-    bio: "Expert in clinical dermatology, laser aesthetics, acne therapy, and chronic skin disease management.",
-    image_url: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    id: 5,
-    doctor_code: "D105",
-    name: "Dr. Rafiqul Islam",
-    specialty: "Orthopedic Surgeon",
-    department_id: 4,
-    qualification: "MBBS, MS (Ortho), Fellow Arthroscopy",
-    experience_years: 14,
-    consultation_fee: 1100,
-    available_days: "Mon, Wed, Thu",
-    available_time: "05:00 PM - 08:30 PM",
-    rating: 4.8,
-    reviewsCount: 120,
-    bio: "Expert in joint replacement, sports injury rehab, spine health, and fracture trauma surgery.",
-    image_url: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    id: 6,
-    doctor_code: "D106",
-    name: "Dr. Farhana Yasmin",
-    specialty: "General Physician",
-    department_id: 6,
-    qualification: "MBBS, FCPS (Medicine)",
-    experience_years: 7,
-    consultation_fee: 700,
-    available_days: "Sat to Thu",
-    available_time: "09:00 AM - 01:00 PM",
-    rating: 4.9,
-    reviewsCount: 165,
-    bio: "Family physician offering complete preventive checks, chronic illness management (Diabetes, Hypertension).",
-    image_url: "https://images.unsplash.com/photo-1638202993928-7267aad84c31?auto=format&fit=crop&w=600&q=80"
-  }
-];
+export const initialDoctors = curatedDoctors;
 
 export const initialLabEmployees = [
   {

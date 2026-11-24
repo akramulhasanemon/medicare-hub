@@ -37,6 +37,8 @@ import {
   Eye,
   Receipt,
   CreditCard,
+  Edit2,
+  Edit3,
   X
 } from 'lucide-react';
 
@@ -45,26 +47,44 @@ const AdminDashboard = ({ setActivePage }) => {
   const {
     appointments,
     updateAppointmentStatus,
+    deleteAppointment,
+    bookAppointment,
     doctors,
     departments,
     addDoctor,
+    updateDoctor,
     deleteDoctor,
     getNextDoctorCode,
     labEmployees,
     addLabEmployee,
+    updateLabEmployee,
     deleteLabEmployee,
     getNextLabCode,
     accountsStaff,
     addAccountsStaff,
+    updateAccountsStaff,
     deleteAccountsStaff,
     getNextAccountsCode,
+    medicines,
+    addMedicine,
+    updateMedicine,
+    deleteMedicine,
     pharmacyOrders,
     updatePharmacyOrderStatus,
+    deletePharmacyOrder,
+    labTests,
+    addLabTest,
+    updateLabTest,
+    deleteLabTest,
     labBookings,
     updateLabBookingStatus,
+    deleteLabBooking,
     ambulanceRequests,
+    requestAmbulance,
     updateAmbulanceStatus,
-    invoices
+    deleteAmbulanceRequest,
+    invoices,
+    deleteInvoice
   } = useData();
 
   // Strict Access Control Guard - Only Admin allowed
@@ -109,6 +129,74 @@ const AdminDashboard = ({ setActivePage }) => {
   const [isAddLabModalOpen, setIsAddLabModalOpen] = useState(false);
   const [isAddAccountsModalOpen, setIsAddAccountsModalOpen] = useState(false);
   const [isAddPatientModalOpen, setIsAddPatientModalOpen] = useState(false);
+
+  // Sub-view toggles for Pharmacy and Lab
+  const [pharmacySubTab, setPharmacySubTab] = useState('orders'); // 'orders' | 'inventory'
+  const [labSubTab, setLabSubTab] = useState('bookings'); // 'bookings' | 'packages'
+
+  // Modals for Editing Existing Records
+  const [isEditDoctorModalOpen, setIsEditDoctorModalOpen] = useState(false);
+  const [editingDoctor, setEditingDoctor] = useState(null);
+
+  const [isEditLabModalOpen, setIsEditLabModalOpen] = useState(false);
+  const [editingLabStaff, setEditingLabStaff] = useState(null);
+
+  const [isEditAccountsModalOpen, setIsEditAccountsModalOpen] = useState(false);
+  const [editingAccountsStaff, setEditingAccountsStaff] = useState(null);
+
+  const [isEditPatientModalOpen, setIsEditPatientModalOpen] = useState(false);
+  const [editingPatient, setEditingPatient] = useState(null);
+
+  // Add Appointment Modal & Form
+  const [isAddAppointmentModalOpen, setIsAddAppointmentModalOpen] = useState(false);
+  const [appointmentForm, setAppointmentForm] = useState({
+    patient_id: 'P01',
+    patient_name: '',
+    patient_phone: '',
+    doctor_id: '',
+    appointment_date: new Date().toISOString().split('T')[0],
+    appointment_time: '10:00 AM',
+    symptoms: 'General Medical Consultation'
+  });
+
+  // Medicine Inventory Forms & Modals
+  const [isAddMedicineModalOpen, setIsAddMedicineModalOpen] = useState(false);
+  const [isEditMedicineModalOpen, setIsEditMedicineModalOpen] = useState(false);
+  const [editingMedicine, setEditingMedicine] = useState(null);
+  const [medicineForm, setMedicineForm] = useState({
+    name: '',
+    category: 'General Medicine',
+    form: 'Tablet (Box of 30)',
+    price: 100,
+    originalPrice: 120,
+    manufacturer: 'Square Pharmaceuticals',
+    prescriptionRequired: false,
+    description: ''
+  });
+
+  // Diagnostic Test Package Forms & Modals
+  const [isAddLabTestModalOpen, setIsAddLabTestModalOpen] = useState(false);
+  const [isEditLabTestModalOpen, setIsEditLabTestModalOpen] = useState(false);
+  const [editingLabTest, setEditingLabTest] = useState(null);
+  const [labTestForm, setLabTestForm] = useState({
+    title: '',
+    category: 'Clinical Pathology',
+    price: 800,
+    originalPrice: 1000,
+    testsIncluded: '',
+    fastingRequired: 'No fasting required',
+    reportDeliveryTime: 'Same Day (Express)',
+    description: ''
+  });
+
+  // Ambulance Dispatch Modal & Form
+  const [isAddAmbulanceModalOpen, setIsAddAmbulanceModalOpen] = useState(false);
+  const [ambulanceForm, setAmbulanceForm] = useState({
+    patient_name: '',
+    phone: '',
+    pickup_address: '',
+    ambulance_type: 'AC ICU Life Support Ambulance'
+  });
 
   // Accounts Section Audit & View State
   const [adminViewingReceipt, setAdminViewingReceipt] = useState(null);
@@ -474,6 +562,131 @@ const AdminDashboard = ({ setActivePage }) => {
       designation: 'Accounts & Billing Officer',
       section: 'Hospital Billing & Cash Counter',
       password: 'account123'
+    });
+  };
+
+  // Submit Handlers for Updates & Direct Admin Additions
+  const handleUpdateDoctorSubmit = (e) => {
+    e.preventDefault();
+    if (!editingDoctor) return;
+    updateDoctor(editingDoctor.id, editingDoctor);
+    setIsEditDoctorModalOpen(false);
+    setEditingDoctor(null);
+  };
+
+  const handleUpdateLabSubmit = (e) => {
+    e.preventDefault();
+    if (!editingLabStaff) return;
+    updateLabEmployee(editingLabStaff.id, editingLabStaff);
+    setIsEditLabModalOpen(false);
+    setEditingLabStaff(null);
+  };
+
+  const handleUpdateAccountsSubmit = (e) => {
+    e.preventDefault();
+    if (!editingAccountsStaff) return;
+    updateAccountsStaff(editingAccountsStaff.id, editingAccountsStaff);
+    setIsEditAccountsModalOpen(false);
+    setEditingAccountsStaff(null);
+  };
+
+  const handleUpdatePatientSubmit = (e) => {
+    e.preventDefault();
+    if (!editingPatient) return;
+    setPatientsList(prev => prev.map(p => p.patient_id === editingPatient.patient_id ? { ...p, ...editingPatient } : p));
+    try {
+      const registered = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
+      const updatedReg = registered.map(u => u.patient_id === editingPatient.patient_id ? { ...u, ...editingPatient } : u);
+      localStorage.setItem('medicare_registered_users', JSON.stringify(updatedReg));
+    } catch (err) {
+      console.error(err);
+    }
+    setIsEditPatientModalOpen(false);
+    setEditingPatient(null);
+  };
+
+  const handleScheduleAppointmentSubmit = async (e) => {
+    e.preventDefault();
+    if (!appointmentForm.doctor_id) return;
+    const selectedDoc = doctors.find(d => String(d.id) === String(appointmentForm.doctor_id) || String(d.doctor_code) === String(appointmentForm.doctor_id));
+    await bookAppointment({
+      ...appointmentForm,
+      doctor_id: selectedDoc ? selectedDoc.id : appointmentForm.doctor_id,
+      doctor_name: selectedDoc ? selectedDoc.name : 'Specialist Doctor',
+      doctor_specialty: selectedDoc ? selectedDoc.specialty : 'General Medicine'
+    });
+    setIsAddAppointmentModalOpen(false);
+    setAppointmentForm({
+      patient_id: 'P01',
+      patient_name: '',
+      patient_phone: '',
+      doctor_id: '',
+      appointment_date: new Date().toISOString().split('T')[0],
+      appointment_time: '10:00 AM',
+      symptoms: 'General Medical Consultation'
+    });
+  };
+
+  const handleAddMedicineSubmit = (e) => {
+    e.preventDefault();
+    if (!medicineForm.name) return;
+    addMedicine(medicineForm);
+    setIsAddMedicineModalOpen(false);
+    setMedicineForm({
+      name: '',
+      category: 'General Medicine',
+      form: 'Tablet (Box of 30)',
+      price: 100,
+      originalPrice: 120,
+      manufacturer: 'Square Pharmaceuticals',
+      prescriptionRequired: false,
+      description: ''
+    });
+  };
+
+  const handleUpdateMedicineSubmit = (e) => {
+    e.preventDefault();
+    if (!editingMedicine) return;
+    updateMedicine(editingMedicine.id, editingMedicine);
+    setIsEditMedicineModalOpen(false);
+    setEditingMedicine(null);
+  };
+
+  const handleAddLabTestSubmit = (e) => {
+    e.preventDefault();
+    if (!labTestForm.title) return;
+    addLabTest(labTestForm);
+    setIsAddLabTestModalOpen(false);
+    setLabTestForm({
+      title: '',
+      category: 'Clinical Pathology',
+      price: 800,
+      originalPrice: 1000,
+      testsIncluded: '',
+      fastingRequired: 'No fasting required',
+      reportDeliveryTime: 'Same Day (Express)',
+      description: ''
+    });
+  };
+
+  const handleUpdateLabTestSubmit = (e) => {
+    e.preventDefault();
+    if (!editingLabTest) return;
+    updateLabTest(editingLabTest.id, editingLabTest);
+    setIsEditLabTestModalOpen(false);
+    setEditingLabTest(null);
+  };
+
+  const handleAddAmbulanceSubmit = (e) => {
+    e.preventDefault();
+    if (!ambulanceForm.patient_name || !ambulanceForm.pickup_address) return;
+    requestAmbulance(ambulanceForm);
+    setIsAddAmbulanceModalOpen(false);
+    setAmbulanceForm({
+      patient_name: '',
+      phone: '',
+      pickup_address: '',
+      ambulance_type: 'AC ICU Life Support Ambulance'
     });
   };
 

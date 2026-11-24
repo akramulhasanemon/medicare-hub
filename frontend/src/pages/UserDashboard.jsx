@@ -81,6 +81,19 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
   const [viewingPatientReport, setViewingPatientReport] = useState(null);
   const [viewingPatientPrescription, setViewingPatientPrescription] = useState(null);
   const [expandedTrackingId, setExpandedTrackingId] = useState(null);
+  const [labViewFilter, setLabViewFilter] = useState('completed'); // 'completed' (default) | 'in-progress'
+
+  // Helper to verify if a test is completed and officially submitted by the lab
+  const isReportCompletedAndSubmitted = (b) => {
+    if (!b) return false;
+    if (b.status === 'Completed') return true;
+    return (labReports || []).some(r => 
+      (r.booking_id && String(r.booking_id) === String(b.id)) ||
+      (b.test_number && r.test_number && String(r.test_number) === String(b.test_number)) ||
+      (b.test_number && r.report_code && r.report_code.includes(String(b.test_number))) ||
+      (r.patient_id === b.patient_id && (r.test_name === b.package_name || r.test_name === b.test_name))
+    );
+  };
 
   // Strict Patient Data Privacy Filter: A patient ONLY sees their own records matching their Patient ID or verified phone
   const displayLabBookings = (labBookings || []).filter(b => {
@@ -95,22 +108,17 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
     const uPatientId = String(user?.patient_id || '').trim().toUpperCase();
     const bPatientId = String(b.patient_id || '').trim().toUpperCase();
 
-    // 1. Strict match on Patient ID (e.g. P05 === P05, P01 === P01, P02 === P02)
+    // STRICT MATCH ON PATIENT ID ONLY: Ensures patients only see their own records
     if (uPatientId && bPatientId) {
       return uPatientId === bPatientId;
     }
 
-    // 2. Strict match on phone number only if booking has no patient_id
-    if (user.phone && b.patient_phone) {
-      const cleanUserPhone = String(user.phone || '').replace(/\D/g, '');
-      const cleanBookingPhone = String(b.patient_phone || '').replace(/\D/g, '');
-      if (cleanUserPhone && cleanBookingPhone && cleanUserPhone === cleanBookingPhone) {
-        return true;
-      }
-    }
-
     return false;
   });
+
+  // Separate completed/submitted reports from in-process tests
+  const completedLabBookings = displayLabBookings.filter(b => isReportCompletedAndSubmitted(b));
+  const inProgressLabBookings = displayLabBookings.filter(b => !isReportCompletedAndSubmitted(b));
 
   // Helper to generate full report object with validated parameters
   const getReportForBooking = (b) => {
@@ -126,12 +134,18 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
       }
     }
 
-    const existing = labReports.find(r => 
-      r.booking_id === b.id || 
-      (b.test_number && r.report_code && r.report_code.includes(b.test_number)) ||
-      (r.patient_id === b.patient_id && r.test_name === b.package_name)
+    const existing = (labReports || []).find(r => 
+      (r.booking_id && String(r.booking_id) === String(b.id)) || 
+      (b.test_number && r.test_number && String(r.test_number) === String(b.test_number)) ||
+      (b.test_number && r.report_code && r.report_code.includes(String(b.test_number))) ||
+      (r.patient_id === b.patient_id && (r.test_name === b.package_name || r.test_name === b.test_name))
     );
     if (existing) return existing;
+
+    // STRICT CHECK: If the report has NOT been submitted by the lab, do NOT generate mock findings
+    if (!isReportCompletedAndSubmitted(b)) {
+      return null;
+    }
 
     const title = (b.package_name || b.test_name || '').toLowerCase();
     let defaultParams = [
@@ -734,17 +748,35 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                 </p>
               </div>
 
-              {/* Status Summary Pills */}
+              {/* Status Summary & Filter Tabs */}
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-xl font-bold font-mono">
-                  Total Tests: {displayLabBookings.length}
-                </span>
-                <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-xl font-bold font-mono">
-                  ✓ Ready to Print: {displayLabBookings.filter(b => b.status === 'Completed').length}
-                </span>
-                <span className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-xl font-bold font-mono">
-                  ⏳ In Process: {displayLabBookings.filter(b => b.status !== 'Completed').length}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setLabViewFilter('completed')}
+                  className={`px-3.5 py-1.5 rounded-xl font-bold font-mono transition-all flex items-center gap-1.5 border ${
+                    labViewFilter === 'completed'
+                      ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                      : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                  }`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Verified & Released Reports ({completedLabBookings.length})</span>
+                </button>
+
+                {inProgressLabBookings.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setLabViewFilter('in-progress')}
+                    className={`px-3.5 py-1.5 rounded-xl font-bold font-mono transition-all flex items-center gap-1.5 border ${
+                      labViewFilter === 'in-progress'
+                        ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                        : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>In-Process / Awaiting Lab ({inProgressLabBookings.length})</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -775,19 +807,28 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
               )}
             </div>
 
-            {displayLabBookings.length === 0 ? (
+            {/* Display list based on active filter (Default: Completed & Submitted Reports ONLY) */}
+            {(labViewFilter === 'completed' ? completedLabBookings : inProgressLabBookings).length === 0 ? (
               <div className="text-center py-16 bg-slate-50 rounded-2xl border border-dashed border-slate-200 p-6 space-y-3">
                 <FlaskConical className="w-12 h-12 text-slate-300 mx-auto" />
-                <h4 className="font-bold text-slate-700 text-sm">কোনো ল্যাব টেস্ট রেকর্ড নেই</h4>
+                <h4 className="font-bold text-slate-700 text-sm">
+                  {labViewFilter === 'completed' 
+                    ? 'কোনো সম্পন্ন বা প্রকাশিত রিপোর্ট নেই'
+                    : 'বর্তমানে কোনো টেস্ট প্রক্রিয়াধীন নেই'}
+                </h4>
                 <p className="text-xs text-slate-500 max-w-md mx-auto">
-                  রোগী আইডি: <strong className="text-blue-700 font-mono">{user?.patient_id || 'N/A'}</strong> ({user?.name}) এর জন্য বর্তমানে কোনো টেস্ট অপেক্ষমাণ নেই। 
-                  নিরাপত্তা ও গোপনীয়তা রক্ষার স্বার্থে অন্য কোনো রোগীর টেস্ট বা রিপোর্ট এখানে প্রদর্শন করা হয় না। হাসপাতাল অ্যাকাউন্টস কাউন্টার থেকে আপনার নামে টেস্ট বিল করা হলে তা সরাসরি আপনার এই পোর্টালেই দেখতে পাবেন।
+                  রোগী আইডি: <strong className="text-blue-700 font-mono">{user?.patient_id || 'N/A'}</strong> ({user?.name}) এর জন্য ল্যাব থেকে যে টেস্টগুলোর রেজাল্ট সাবমিট ও ভেরিফাই করা হবে, শুধুমাত্র সেই সম্পন্ন রিপোর্টগুলোই এখানে দেখতে পাবেন।
+                  {labViewFilter === 'completed' && inProgressLabBookings.length > 0 && (
+                    <span className="block mt-2 font-bold text-amber-700">
+                      আপনার {inProgressLabBookings.length}টি টেস্ট বর্তমানে ল্যাবে প্রক্রিয়াধীন রয়েছে। ল্যাব টেকনোলজিস্ট ভেরিফাই করার সাথে সাথেই এখানে অফিসিয়াল রিপোর্ট দেখতে পাবেন।
+                    </span>
+                  )}
                 </p>
               </div>
             ) : (
               <div className="space-y-5">
-                {displayLabBookings.map((b) => {
-                  const isCompleted = b.status === 'Completed';
+                {(labViewFilter === 'completed' ? completedLabBookings : inProgressLabBookings).map((b) => {
+                  const isCompleted = isReportCompletedAndSubmitted(b);
                   const isConfirmed = b.status === 'Confirmed';
                   const isPending = b.status === 'Pending' || (!isCompleted && !isConfirmed);
 
@@ -961,14 +1002,10 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                               <span>View & Print Official Lab Report (রিপোর্ট প্রিন্ট করুন)</span>
                             </button>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => setViewingPatientReport(getReportForBooking(b))}
-                              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm text-xs transition-all active:scale-95"
-                            >
-                              <FileText className="w-4 h-4" />
-                              <span>Preview Requisition & Token Slip (টোকেন স্লিপ দেখুন)</span>
-                            </button>
+                            <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-bold">
+                              <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
+                              <span>ল্যাবে টেস্ট প্রক্রিয়াধীন • ল্যাব থেকে রেজাল্ট সাবমিট হলে রিপোর্ট দেখতে পাবেন</span>
+                            </div>
                           )}
                         </div>
                       </div>

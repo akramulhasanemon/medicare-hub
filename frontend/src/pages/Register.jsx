@@ -368,34 +368,22 @@ const Register = ({ setActivePage }) => {
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="space-y-2 pt-2">
-            <button
-              onClick={() => {
-                if (registeredUser.role === 'doctor') {
-                  setActivePage('doctor-portal');
-                } else if (registeredUser.role === 'lab_staff') {
-                  setActivePage('lab-portal');
-                } else if (registeredUser.role === 'accountant') {
-                  setActivePage('accounts-portal');
-                } else if (registeredUser.role === 'admin') {
-                  setActivePage('admin');
-                } else {
-                  setActivePage('patient-dashboard');
-                }
-              }}
-              className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-cyan-600/25 transition-all text-xs sm:text-sm flex items-center justify-center gap-2"
-            >
-              <span>Continue to Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+          {/* Action Buttons: Explicit login required */}
+          <div className="space-y-3 pt-2">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 flex items-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <span>
+                আপনার পেশেন্ট আইডি <strong>{registeredUser.patient_id}</strong> তৈরি সম্পন্ন হয়েছে! এবার নিচের বাটনে ক্লিক করে আপনার আইডি ও পাসওয়ার্ড দিয়ে পোর্টালে লগইন করুন।
+              </span>
+            </div>
 
             <button
               onClick={() => setActivePage('login')}
-              className="w-full bg-white hover:bg-slate-50 text-slate-700 font-bold py-2.5 rounded-xl border border-slate-200 transition-all text-xs flex items-center justify-center gap-1.5"
+              className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-cyan-600/25 transition-all text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95"
             >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Sign In with ID ({registeredUser.patient_id})</span>
+              <LogIn className="w-4 h-4" />
+              <span>Sign In with ID: {registeredUser.patient_id} (লগইন পেজে যান)</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -591,84 +579,34 @@ const Register = ({ setActivePage }) => {
             </svg>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-bn">
-            {isBn ? 'স্বাস্থ্যপালস পোর্টাল রেজিস্ট্রেশন' : 'ShasthoPulse Portal Registration'}
+            {isBn ? 'পেশেন্ট রেজিস্ট্রেশন (নতুন রোগী নিবন্ধন)' : 'Patient Portal Registration'}
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-bn">
             {isBn 
-              ? 'রোগী (PID), ডাক্তার (D101+), ল্যাব স্টাফ (L101+), অথবা অ্যাকাউন্টস সেকশন (A101+) অ্যাকাউন্ট তৈরি করুন' 
-              : 'Create an account for Patient (PID), Doctor, Lab Technologist, or Hospital Billing'}
+              ? 'শুধুমাত্র রোগীর অ্যাকাউন্ট (PID: P01+) তৈরি করুন। ডাক্তার ও কর্মকর্তা অ্যাকাউন্ট সেন্ট্রাল কমান্ড সেন্টার কর্তৃক পরিচালিত হয়।' 
+              : 'Create your permanent electronic patient health record (PID: P01+).'}
           </p>
         </div>
 
-        {/* Role Selection Tabs */}
-        <div>
-          <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 font-bn">
-            {isBn ? 'ভূমিকা বা অ্যাকাউন্ট টাইপ নির্বাচন করুন:' : 'Select Your Account Type:'}
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button
-              type="button"
-              onClick={() => setFormData({ ...formData, role: 'patient' })}
-              className={`p-3 rounded-2xl border text-center transition-all ${
-                formData.role === 'patient'
-                  ? 'border-teal-500 bg-teal-50/80 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 shadow-sm font-bold ring-2 ring-teal-500/20'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
-              }`}
-            >
-              <User className="w-4 h-4 mx-auto mb-1 text-teal-600 dark:text-teal-400" />
-              <div className="text-xs font-bold font-bn">{isBn ? 'রোগী' : 'Patient'}</div>
-              <span className="text-[10px] font-mono text-teal-600 dark:text-teal-400 block font-bold">P01+</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFormData({ ...formData, role: 'doctor' })}
-              className={`p-3 rounded-2xl border text-center transition-all ${
-                formData.role === 'doctor'
-                  ? 'border-purple-500 bg-purple-50/80 dark:bg-purple-950/50 text-purple-800 dark:text-purple-300 shadow-sm font-bold ring-2 ring-purple-500/20'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Stethoscope className="w-4 h-4 mx-auto mb-1 text-purple-600 dark:text-purple-400" />
-              <div className="text-xs font-bold font-bn">{isBn ? 'ডাক্তার' : 'Doctor'}</div>
-              <span className="text-[10px] font-mono text-purple-600 dark:text-purple-400 block font-bold">D101+</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFormData({ ...formData, role: 'lab_staff' })}
-              className={`p-3 rounded-2xl border text-center transition-all ${
-                formData.role === 'lab_staff'
-                  ? 'border-sky-500 bg-sky-50/80 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 shadow-sm font-bold ring-2 ring-sky-500/20'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
-              }`}
-            >
-              <FlaskConical className="w-4 h-4 mx-auto mb-1 text-sky-600 dark:text-sky-400" />
-              <div className="text-xs font-bold font-bn">{isBn ? 'ল্যাব স্টাফ' : 'Lab Staff'}</div>
-              <span className="text-[10px] font-mono text-sky-600 dark:text-sky-400 block font-bold">L101+</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFormData({ ...formData, role: 'accountant' })}
-              className={`p-3 rounded-2xl border text-center transition-all ${
-                formData.role === 'accountant'
-                  ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 shadow-sm font-bold ring-2 ring-emerald-500/20'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Landmark className="w-4 h-4 mx-auto mb-1 text-emerald-600 dark:text-emerald-400" />
-              <div className="text-xs font-bold font-bn">{isBn ? 'অ্যাকাউন্টস' : 'Accounts'}</div>
-              <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 block font-bold">A101+</span>
-            </button>
+        {/* Patient Account Notice */}
+        <div className="bg-gradient-to-r from-teal-50 to-sky-50 dark:bg-slate-800/60 border border-teal-200/80 dark:border-slate-700 p-4 rounded-2xl flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+              <User className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span>Account Type: <strong>Patient (পেশেন্ট অ্যাকাউন্ট)</strong></span>
+                <span className="text-[10px] font-mono text-teal-800 dark:text-teal-300 bg-teal-100 dark:bg-teal-950 px-2 py-0.5 rounded font-bold">Auto ID: P01+</span>
+              </div>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 font-bn">
+                নিবন্ধন সম্পন্ন হলে স্বয়ংক্রিয়ভাবে আপনার ইউনিক পেশেন্ট আইডি তৈরি হবে এবং পরবর্তীতে সাইন ইন করতে এই আইডি প্রয়োজন হবে।
+              </p>
+            </div>
           </div>
-
-          <div className="mt-2 text-center">
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${currentRoleInfo.bg} ${currentRoleInfo.text} border ${currentRoleInfo.border} font-bn`}>
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{isBn ? 'স্বয়ংক্রিয় আইডি বরাদ্দ হবে:' : 'Auto-allocated ID Format:'} <strong className="font-mono">{currentRoleInfo.prefix}</strong></span>
-            </span>
-          </div>
+          <span className="px-3 py-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 rounded-full text-[10px] font-black border border-emerald-200 dark:border-emerald-800 shrink-0">
+            ✓ Patient Only
+          </span>
         </div>
 
         {errorMsg && (
@@ -737,72 +675,25 @@ const Register = ({ setActivePage }) => {
             />
           </div>
 
-          {formData.role === 'patient' && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5 font-bn">
-                <Droplet className="w-3.5 h-3.5 text-slate-400" /> {isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}
-              </label>
-              <select
-                value={formData.blood_group}
-                onChange={(e) => setFormData({ ...formData, blood_group: e.target.value })}
-                className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium text-slate-800 dark:text-slate-100"
-              >
-                <option value="A+">A+</option>
-                <option value="A-">A-</option>
-                <option value="B+">B+</option>
-                <option value="B-">B-</option>
-                <option value="O+">O+</option>
-                <option value="O-">O-</option>
-                <option value="AB+">AB+</option>
-                <option value="AB-">AB-</option>
-              </select>
-            </div>
-          )}
-
-          {formData.role === 'doctor' && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5 font-bn">
-                <Stethoscope className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> {isBn ? 'মেডিকেল স্পেশালিটি' : 'Medical Specialty'}
-              </label>
-              <input
-                type="text"
-                placeholder={isBn ? 'যেমন: হৃদরোগ বিশেষজ্ঞ / মেডিসিন' : 'e.g. Cardiologist / Neurologist'}
-                value={formData.specialty}
-                onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
-                className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium text-slate-800 dark:text-slate-100"
-              />
-            </div>
-          )}
-
-          {formData.role === 'lab_staff' && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5 font-bn">
-                <FlaskConical className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> {isBn ? 'ল্যাব স্পেশালাইজেশন / বিভাগ' : 'Lab Unit'}
-              </label>
-              <input
-                type="text"
-                placeholder={isBn ? 'যেমন: প্যাথলজি ও স্যাম্পল অ্যানালিস্ট' : 'e.g. Pathology & Sample Analyst'}
-                value={formData.specialty}
-                onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
-                className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 font-medium text-slate-800 dark:text-slate-100"
-              />
-            </div>
-          )}
-
-          {formData.role === 'accountant' && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5 font-bn">
-                <Landmark className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> {isBn ? 'ফিন্যান্স পদবি / শাখা' : 'Finance Section'}
-              </label>
-              <input
-                type="text"
-                placeholder={isBn ? 'যেমন: বিলিং অফিসার ও ক্যাশিয়ার' : 'e.g. Hospital Billing & Cashier'}
-                value={formData.specialty}
-                onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
-                className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800 dark:text-slate-100"
-              />
-            </div>
-          )}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5 font-bn">
+              <Droplet className="w-3.5 h-3.5 text-slate-400" /> {isBn ? 'রক্তের গ্রুপ' : 'Blood Group'}
+            </label>
+            <select
+              value={formData.blood_group}
+              onChange={(e) => setFormData({ ...formData, blood_group: e.target.value })}
+              className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium text-slate-800 dark:text-slate-100"
+            >
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -859,7 +750,7 @@ const Register = ({ setActivePage }) => {
             disabled={loading}
             className="w-full bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-lg shadow-teal-500/25 transition-all text-sm flex items-center justify-center gap-2 mt-4 font-bn"
           >
-            <span>{loading ? (isBn ? 'অ্যাকাউন্ট তৈরি হচ্ছে...' : 'Creating Account...') : (isBn ? `রেজিস্ট্রেশন করুন ও আইডি নিন (${currentRoleInfo.prefix})` : `Register & Generate ID (${currentRoleInfo.prefix})`)}</span>
+            <span>{loading ? (isBn ? 'আইডি বরাদ্দ হচ্ছে...' : 'Allocating Patient ID...') : (isBn ? 'পেশেন্ট নিবন্ধন সম্পন্ন করুন (PID: P01+)' : 'Register Patient & Generate ID (P01+)')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>

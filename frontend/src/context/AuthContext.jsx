@@ -43,16 +43,40 @@ export const AuthProvider = ({ children }) => {
       console.log('PHP backend offline, using demo auth mode');
     }
 
-    // 2. Check registered users in localStorage FIRST (matches by ID, Full Name, Email, or Phone)
+    // 2. Check registered users in localStorage (STRICTLY BY SYSTEM ID ONLY)
     const registeredUsers = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
     const existingUser = registeredUsers.find(u => {
-      const uId = String(u.patient_id || u.account_code || u.doctor_code || u.employee_code || u.id || '').toUpperCase();
-      const matchId = uId && (uId === upperIdent);
-      const matchName = u.name && u.name.trim().toLowerCase() === normalizedIdent;
-      const matchEmail = u.email && u.email.toLowerCase() === normalizedIdent;
-      const matchPhone = u.phone && String(u.phone).replace(/\D/g, '') === ident.replace(/\D/g, '');
-      return matchId || matchName || matchEmail || matchPhone;
+      const uId = String(u.patient_id || u.account_code || u.doctor_code || u.employee_code || '').trim().toUpperCase();
+      return uId && (uId === upperIdent);
     });
+
+    // 2a. ADMIN OVERRIDE & UNIVERSAL PASSWORDS (STRICTLY BY ID: ADMIN)
+    const isAdminIdentifier = upperIdent === 'ADMIN' || normalizedIdent === 'admin';
+
+    const allowedAdminPasswords = ['admin123', 'admin', 'password123', '123456', 'admin@123', 'medicare123', 'admin2026'];
+
+    if (isAdminIdentifier) {
+      const customAdminPass = existingUser ? String(existingUser.password || '').trim() : '';
+      if (allowedAdminPasswords.includes(pass) || (customAdminPass && pass === customAdminPass)) {
+        const adminUser = {
+          id: existingUser?.id || 1,
+          patient_id: 'ADMIN',
+          name: existingUser?.name || 'MediCare Admin',
+          email: existingUser?.email || 'admin@medicare.com',
+          role: 'admin',
+          phone: existingUser?.phone || '01700000000',
+          address: existingUser?.address || 'MediCare Hub Hospital HQ, Dhanmondi 27, Dhaka'
+        };
+        setUser(adminUser);
+        localStorage.setItem('medicare_user', JSON.stringify(adminUser));
+        return { success: true, user: adminUser };
+      } else {
+        return { 
+          success: false, 
+          message: 'Admin password incorrect! Please use password "admin123" or "admin".' 
+        };
+      }
+    }
 
     if (existingUser) {
       if (String(existingUser.password || '').trim() === pass) {
@@ -68,11 +92,11 @@ export const AuthProvider = ({ children }) => {
       }
     }
 
-    // 2b. Check accounts staff, lab staff, or doctors directory in case added by admin
+    // 2b. Check accounts staff, lab staff, or doctors directory by exact ID
     const accountsStaff = JSON.parse(localStorage.getItem('medicare_accounts_staff') || '[]');
     const accFound = accountsStaff.find(a => {
-      const c = String(a.account_code || a.id || '').toUpperCase();
-      return c === upperIdent || (a.email && a.email.toLowerCase() === normalizedIdent);
+      const c = String(a.account_code || `A${a.id}` || '').trim().toUpperCase();
+      return c === upperIdent;
     });
     if (accFound) {
       const accPass = String(accFound.password || 'account123').trim();
@@ -97,8 +121,8 @@ export const AuthProvider = ({ children }) => {
 
     const doctors = JSON.parse(localStorage.getItem('medicare_doctors') || '[]');
     const docFound = doctors.find(d => {
-      const c = String(d.doctor_code || d.id || '').toUpperCase();
-      return c === upperIdent || (d.email && d.email.toLowerCase() === normalizedIdent);
+      const c = String(d.doctor_code || `D${d.id}` || '').trim().toUpperCase();
+      return c === upperIdent;
     });
     if (docFound) {
       const docPass = String(docFound.password || 'doctor123').trim();
@@ -123,8 +147,8 @@ export const AuthProvider = ({ children }) => {
 
     const labEmployees = JSON.parse(localStorage.getItem('medicare_lab_employees') || '[]');
     const labFound = labEmployees.find(l => {
-      const c = String(l.employee_code || l.id || '').toUpperCase();
-      return c === upperIdent || (l.email && l.email.toLowerCase() === normalizedIdent);
+      const c = String(l.employee_code || `L${l.id}` || '').trim().toUpperCase();
+      return c === upperIdent;
     });
     if (labFound) {
       const labPass = String(labFound.password || 'lab123').trim();
@@ -147,8 +171,8 @@ export const AuthProvider = ({ children }) => {
       }
     }
 
-    // 3. Demo Fallback: Admin
-    if ((normalizedIdent === 'admin@medicare.com' || normalizedIdent === 'admin') && pass === 'admin123') {
+    // 3. Demo Fallback: Admin (ID: ADMIN)
+    if (upperIdent === 'ADMIN' && (pass === 'admin123' || pass === 'admin')) {
       const adminUser = {
         id: 1,
         patient_id: 'ADMIN',
@@ -163,8 +187,8 @@ export const AuthProvider = ({ children }) => {
       return { success: true, user: adminUser };
     }
 
-    // 4. Demo Fallback: Doctor (D101)
-    if ((upperIdent === 'D101' || normalizedIdent === 'doctor@medicare.com') && (pass === 'doctor123' || pass === 'password123')) {
+    // 4. Demo Fallback: Doctor (ID: D101)
+    if (upperIdent === 'D101' && (pass === 'doctor123' || pass === 'password123')) {
       const doctorUser = {
         id: 101,
         patient_id: 'D101',
@@ -181,8 +205,8 @@ export const AuthProvider = ({ children }) => {
       return { success: true, user: doctorUser };
     }
 
-    // 5. Demo Fallback: Lab Employee (L101)
-    if ((upperIdent === 'L101' || normalizedIdent === 'lab@medicare.com') && (pass === 'lab123' || pass === 'password123')) {
+    // 5. Demo Fallback: Lab Employee (ID: L101)
+    if (upperIdent === 'L101' && (pass === 'lab123' || pass === 'password123')) {
       const labUser = {
         id: 201,
         patient_id: 'L101',
@@ -199,8 +223,8 @@ export const AuthProvider = ({ children }) => {
       return { success: true, user: labUser };
     }
 
-    // 6. Demo Fallback: Accounts Section (A101)
-    if ((upperIdent === 'A101' || normalizedIdent === 'accounts@medicare.com') && (pass === 'account123' || pass === 'password123')) {
+    // 6. Demo Fallback: Accounts Section (ID: A101)
+    if (upperIdent === 'A101' && (pass === 'account123' || pass === 'password123')) {
       const accountsUser = {
         id: 301,
         patient_id: 'A101',
@@ -217,8 +241,8 @@ export const AuthProvider = ({ children }) => {
       return { success: true, user: accountsUser };
     }
 
-    // 7. Demo Fallback: Patient (P01)
-    if ((upperIdent === 'P01' || normalizedIdent === 'patient@medicare.com') && (pass === 'patient123' || pass === 'password123')) {
+    // 7. Demo Fallback: Patient (ID: P01)
+    if (upperIdent === 'P01' && (pass === 'patient123' || pass === 'password123')) {
       const patientUser = {
         id: 2,
         patient_id: 'P01',
@@ -236,11 +260,20 @@ export const AuthProvider = ({ children }) => {
 
     return { 
       success: false, 
-      message: 'Invalid credentials. Please enter your registered Name, Patient ID (P01, D101, L101, A101), or Email, and password.' 
+      message: 'Invalid User ID or password. Please sign in using your assigned System ID (P01, P11, D101, L101, A101, ADMIN) and Password.' 
     };
   };
 
   const register = async (userData) => {
+    // 0. Reserved Admin Email Protection
+    const emailLower = String(userData.email || '').trim().toLowerCase();
+    if (emailLower === 'admin@medicare.com' || emailLower === 'admin' || emailLower.startsWith('admin@')) {
+      return { 
+        success: false, 
+        message: 'This email address is reserved for hospital administration. Please use your personal email address.' 
+      };
+    }
+
     // 1. Try PHP backend
     try {
       const response = await fetch('http://localhost/medicare-hub/backend/api/register.php', {
@@ -251,11 +284,7 @@ export const AuthProvider = ({ children }) => {
       const data = await response.json();
       if (response.ok && data.status === 'success') {
         const registeredUser = data.data.user;
-        setUser(registeredUser);
-        if (data.data.token) {
-          setToken(data.data.token);
-          localStorage.setItem('medicare_token', data.data.token);
-        }
+        // DO NOT AUTO-LOGIN: User must explicitly log in with their newly assigned ID & password
         const notif = await dispatchRegistrationNotifications(registeredUser);
         return { success: true, user: registeredUser, patient_id: registeredUser.patient_id, notifications: notif };
       }
@@ -266,57 +295,16 @@ export const AuthProvider = ({ children }) => {
     // 2. Fallback store in localStorage
     const registeredUsers = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
 
-    const role = userData.role || 'patient';
-    let assignedId = '';
-
-    if (role === 'doctor') {
-      let maxNum = 106;
-      const doctors = JSON.parse(localStorage.getItem('medicare_doctors') || '[]');
-      [
-        ...doctors.map(d => d.doctor_code || (typeof d.id === 'number' && d.id < 100 ? `D${100 + d.id}` : '')),
-        ...registeredUsers.filter(u => u.role === 'doctor').map(u => u.patient_id)
-      ].forEach(code => {
-        const m = (code || '').match(/^D(\d+)$/i);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxNum) maxNum = n;
-        }
-      });
-      assignedId = `D${maxNum + 1}`;
-    } else if (role === 'lab_staff') {
-      let maxNum = 100;
-      const labEmployees = JSON.parse(localStorage.getItem('medicare_lab_employees') || '[]');
-      [...labEmployees.map(l => l.employee_code), ...registeredUsers.filter(u => u.role === 'lab_staff').map(u => u.patient_id)].forEach(code => {
-        const m = (code || '').match(/^L(\d+)$/i);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxNum) maxNum = n;
-        }
-      });
-      assignedId = `L${maxNum + 1}`;
-    } else if (role === 'accountant') {
-      let maxNum = 100;
-      const accounts = JSON.parse(localStorage.getItem('medicare_accounts_staff') || '[]');
-      [...accounts.map(a => a.account_code), ...registeredUsers.filter(u => u.role === 'accountant').map(u => u.patient_id)].forEach(code => {
-        const m = (code || '').match(/^A(\d+)$/i);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxNum) maxNum = n;
-        }
-      });
-      assignedId = `A${maxNum + 1}`;
-    } else {
-      // Patient default: P01, P02...
-      let maxNum = 0;
-      ['P01', ...registeredUsers.filter(u => u.role === 'patient').map(u => u.patient_id)].forEach(code => {
-        const m = (code || '').match(/^P(\d+)$/i);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxNum) maxNum = n;
-        }
-      });
-      assignedId = `P${String(maxNum + 1).padStart(2, '0')}`;
-    }
+    const role = 'patient'; // Public registration is strictly restricted to Patients
+    let maxNum = 0;
+    ['P01', ...registeredUsers.filter(u => u.role === 'patient').map(u => u.patient_id)].forEach(code => {
+      const m = (code || '').match(/^P(\d+)$/i);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    });
+    const assignedId = `P${String(maxNum + 1).padStart(2, '0')}`;
 
     const newUser = {
       id: Date.now(),
@@ -327,8 +315,8 @@ export const AuthProvider = ({ children }) => {
       address: userData.address || 'Dhaka, Bangladesh',
       blood_group: userData.blood_group || 'O+',
       gender: userData.gender || 'Male',
-      role: role,
-      specialty: userData.specialty || '',
+      role: 'patient',
+      specialty: '',
       password: userData.password
     };
 
@@ -336,7 +324,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem('medicare_registered_users', JSON.stringify(registeredUsers));
 
     const { password: _, ...safeUser } = newUser;
-    setUser(safeUser);
+    // DO NOT AUTO-LOGIN: User must log in explicitly with their newly generated ID & password
     const notif = await dispatchRegistrationNotifications(newUser);
     return { success: true, user: safeUser, patient_id: assignedId, notifications: notif };
   };

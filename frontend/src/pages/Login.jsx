@@ -272,6 +272,27 @@ const Login = ({ setActivePage }) => {
               DGHS Approved Platform
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={async () => {
+              setIdentifier('admin');
+              setPassword('admin123');
+              setErrorMsg('');
+              setLoading(true);
+              const res = await login('admin', 'admin123');
+              setLoading(false);
+              if (res.success) {
+                setActivePage('admin');
+              } else {
+                setErrorMsg(res.message || 'Login failed');
+              }
+            }}
+            className="w-full mt-4 py-2 px-3 bg-gradient-to-r from-slate-900 to-blue-950 text-white hover:from-slate-800 hover:to-blue-900 rounded-xl text-xs font-bold text-center transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg border border-slate-700/60"
+          >
+            <ShieldCheck className="w-4 h-4 text-cyan-400" />
+            <span>1-Click Admin Login (আইডি: admin | পাসওয়ার্ড: admin123)</span>
+          </button>
         </div>
 
         {/* ========================================================
@@ -295,8 +316,8 @@ const Login = ({ setActivePage }) => {
               </h2>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-bn">
                 {isBn 
-                  ? 'আপনার নির্দিষ্ট ভূমিকা সিলেক্ট করুন এবং দ্রুত ড্যাশবোর্ডে প্রবেশ করুন।' 
-                  : 'Select your role below or enter your registered medical credentials.'}
+                  ? 'আপনার নির্দিষ্ট ভূমিকা সিলেক্ট করুন এবং শুধুমাত্র সিস্টেম আইডি ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।' 
+                  : 'Select your role below or enter your registered system ID and password.'}
               </p>
             </div>
 
