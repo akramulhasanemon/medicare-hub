@@ -140,9 +140,13 @@ const AppointmentModal = ({ setActivePage }) => {
                 <AlertCircle className="w-8 h-8" />
               </div>
               <div className="space-y-1.5">
-                <h4 className="text-xl font-bold text-slate-900">Sign In Required / সাইন-ইন আবশ্যক</h4>
+                <h4 className="text-xl font-bold text-slate-900">
+                  {isBn ? 'সাইন-ইন আবশ্যক' : 'Sign In Required'}
+                </h4>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                  ডাক্তারের অ্যাপয়েন্টমেন্ট বুকিং করতে, প্রেসক্রিপশন ও মেডিকেল হিস্ট্রি সংরক্ষণ করতে অনুগ্রহ করে প্রথমে সাইন-ইন বা লগইন করুন। সাইন-ইন না করে ভেতরে বুকিং সম্পন্ন করা যাবে না।
+                  {isBn
+                    ? 'ডাক্তারের অ্যাপয়েন্টমেন্ট বুকিং করতে, প্রেসক্রিপশন ও মেডিকেল হিস্ট্রি সংরক্ষণ করতে অনুগ্রহ করে প্রথমে সাইন-ইন বা লগইন করুন। সাইন-ইন না করে বুকিং সম্পন্ন করা যাবে না।'
+                    : 'Please sign in or log in first to book a doctor appointment and save your prescriptions & medical history.'}
                 </p>
               </div>
 
@@ -156,7 +160,7 @@ const AppointmentModal = ({ setActivePage }) => {
                   className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 rounded-xl shadow-md text-xs transition-all active:scale-95 flex items-center justify-center gap-2"
                 >
                   <User className="w-4 h-4" />
-                  <span>Sign In Now (লগইন করুন)</span>
+                  <span>{isBn ? 'এখনই লগইন করুন' : 'Sign In Now'}</span>
                 </button>
                 <button
                   type="button"
@@ -166,7 +170,7 @@ const AppointmentModal = ({ setActivePage }) => {
                   }}
                   className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition-all"
                 >
-                  Create Free Account (নতুন অ্যাকাউন্ট খুলুন)
+                  {isBn ? 'নতুন অ্যাকাউন্ট খুলুন' : 'Create Free Account'}
                 </button>
               </div>
             </div>

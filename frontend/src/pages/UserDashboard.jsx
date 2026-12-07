@@ -570,7 +570,9 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                   <span>{isBn ? 'আমার ডিজিটাল প্রেসক্রিপশন ও ডাক্তারি পরামর্শ' : 'My Digital Prescriptions & Clinical Advice'}</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  ডাক্তার প্রেসক্রিপশন সাবমিট করার পর আপনার রোগীর আইডিতে ({user?.patient_id || 'P01'}) সরাসরি চলে আসে। এখান থেকে যেকোনো সময় অফিসিয়াল PDF ডাউনলোড বা প্রিন্ট করুন।
+                  {isBn
+                    ? `ডাক্তার প্রেসক্রিপশন সাবমিট করার পর আপনার রোগীর আইডিতে (${user?.patient_id || 'P01'}) সরাসরি চলে আসে। এখান থেকে যেকোনো সময় অফিসিয়াল PDF ডাউনলোড বা প্রিন্ট করুন।`
+                    : `Once your doctor submits a prescription, it appears directly under your Patient ID (${user?.patient_id || 'P01'}). You can view, print, or download the official PDF anytime.`}
                 </p>
               </div>
 
@@ -771,11 +773,15 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                   <h4 className="font-extrabold text-base sm:text-lg flex items-center gap-2 text-white">
                     <Search className="w-5 h-5 text-cyan-300" />
-                    <span>Quick Report Tracker (ল্যাব রিপোর্ট ট্র্যাকিং)</span>
+                    <span>{isBn ? 'দ্রুত ল্যাব রিপোর্ট ট্র্যাকার' : 'Quick Report Tracker'}</span>
                   </h4>
                 </div>
                 <p className="text-xs text-blue-200 max-w-xl">
-                  মানি রিসিট বা টেস্ট টোকেন নম্বর (যেমন: <strong className="text-white font-mono">112233</strong>, <strong className="text-white font-mono">112234</strong>) দিয়ে তাৎক্ষণিক লাইভ প্রসেসিং স্ট্যাটাস দেখুন অথবা প্রিন্ট কপি ডাউনলোড করুন।
+                  {isBn ? (
+                    <>মানি রিসিট বা টেস্ট টোকেন নম্বর (যেমন: <strong className="text-white font-mono">112233</strong>, <strong className="text-white font-mono">112234</strong>) দিয়ে তাৎক্ষণিক লাইভ প্রসেসিং স্ট্যাটাস দেখুন অথবা প্রিন্ট কপি ডাউনলোড করুন।</>
+                  ) : (
+                    <>Enter your money receipt or test token number (e.g. <strong className="text-white font-mono">112233</strong>, <strong className="text-white font-mono">112234</strong>) to view live specimen processing status or download a printable copy.</>
+                  )}
                 </p>
               </div>
               {onOpenTracker && (
@@ -785,7 +791,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                   className="bg-white hover:bg-cyan-50 text-blue-950 font-black text-xs px-5 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2 active:scale-95 shrink-0"
                 >
                   <Search className="w-4 h-4 text-cyan-600" />
-                  <span>Track Token Report (টোকেন সার্চ)</span>
+                  <span>{isBn ? 'টোকেন দিয়ে রিপোর্ট খুঁজুন' : 'Track Token Report'}</span>
                   <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
                 </button>
               )}
@@ -796,10 +802,14 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
               <div className="text-center py-16 bg-slate-50 rounded-2xl border border-dashed border-slate-200 p-6 space-y-3">
                 <FlaskConical className="w-12 h-12 text-slate-300 mx-auto" />
                 <h4 className="font-bold text-slate-700 text-sm">
-                  কোনো সম্পন্ন বা প্রকাশিত রিপোর্ট নেই
+                  {isBn ? 'কোনো সম্পন্ন বা প্রকাশিত রিপোর্ট নেই' : 'No Completed or Released Reports Yet'}
                 </h4>
                 <p className="text-xs text-slate-500 max-w-md mx-auto">
-                  রোগী আইডি: <strong className="text-blue-700 font-mono">{user?.patient_id || 'N/A'}</strong> ({user?.name}) এর জন্য ল্যাব থেকে যে টেস্টগুলোর রেজাল্ট প্রস্তুত ও ভেরিফাই করা হবে, শুধুমাত্র সেই সম্পন্ন রিপোর্টগুলোই এখানে দেখতে পাবেন।
+                  {isBn ? (
+                    <>রোগী আইডি: <strong className="text-blue-700 font-mono">{user?.patient_id || 'N/A'}</strong> ({user?.name}) এর জন্য ল্যাব থেকে যে টেস্টগুলোর রেজাল্ট প্রস্তুত ও ভেরিফাই করা হবে, শুধুমাত্র সেই সম্পন্ন রিপোর্টগুলোই এখানে দেখতে পাবেন।</>
+                  ) : (
+                    <>Only verified and finalized diagnostic reports for Patient ID <strong className="text-blue-700 font-mono">{user?.patient_id || 'N/A'}</strong> ({user?.name}) will appear here once released by the lab.</>
+                  )}
                 </p>
               </div>
             ) : (
@@ -981,7 +991,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                           ) : (
                             <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-bold">
                               <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
-                              <span>ল্যাবে টেস্ট প্রক্রিয়াধীন • ল্যাব থেকে রেজাল্ট সাবমিট হলে রিপোর্ট দেখতে পাবেন</span>
+                              <span>{isBn ? 'ল্যাবে টেস্ট প্রক্রিয়াধীন • ল্যাব থেকে রেজাল্ট সাবমিট হলে রিপোর্ট দেখতে পাবেন' : 'Test in progress at lab • Report will appear once verified'}</span>
                             </div>
                           )}
                         </div>
