@@ -20,11 +20,15 @@ import {
   CheckCircle2,
   FileText,
   Ambulance,
-  ChevronRight
+  ChevronRight,
+  Mail,
+  X,
+  Send,
+  ExternalLink
 } from 'lucide-react';
 
 const Login = ({ setActivePage }) => {
-  const { login, logout } = useAuth();
+  const { login, logout, requestPasswordReset, verifyAndResetPassword } = useAuth();
   const { isBn } = useLanguage();
 
   const [loginCategory, setLoginCategory] = useState('patient'); // 'patient' | 'other'
@@ -35,6 +39,61 @@ const Login = ({ setActivePage }) => {
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Forgot Password Modal State
+  const [isForgotOpen, setIsForgotOpen] = useState(false);
+  const [forgotStep, setForgotStep] = useState('request'); // 'request' | 'verify' | 'done'
+  const [forgotInput, setForgotInput] = useState('');
+  const [forgotOtp, setForgotOtp] = useState('');
+  const [forgotNewPass, setForgotNewPass] = useState('');
+  const [forgotConfirmPass, setForgotConfirmPass] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotError, setForgotError] = useState('');
+  const [forgotMeta, setForgotMeta] = useState(null);
+
+  const openForgotModal = () => {
+    setForgotStep('request');
+    setForgotInput(identifier || '');
+    setForgotOtp('');
+    setForgotNewPass('');
+    setForgotConfirmPass('');
+    setForgotError('');
+    setForgotMeta(null);
+    setIsForgotOpen(true);
+  };
+
+  const handleSendResetCode = async (e) => {
+    e.preventDefault();
+    setForgotError('');
+    setForgotLoading(true);
+    const res = await requestPasswordReset(forgotInput);
+    setForgotLoading(false);
+    if (res.success) {
+      setForgotMeta(res);
+      setForgotStep('verify');
+    } else {
+      setForgotError(res.message || (isBn ? 'অ্যাকাউন্ট পাওয়া যায়নি।' : 'Account not found.'));
+    }
+  };
+
+  const handleVerifyReset = async (e) => {
+    e.preventDefault();
+    setForgotError('');
+    if (forgotNewPass !== forgotConfirmPass) {
+      setForgotError(isBn ? 'নতুন পাসওয়ার্ড দুটি মিলছে না!' : 'Passwords do not match.');
+      return;
+    }
+    setForgotLoading(true);
+    const res = await verifyAndResetPassword(forgotOtp, forgotNewPass);
+    setForgotLoading(false);
+    if (res.success) {
+      setForgotStep('done');
+      setIdentifier(res.targetId);
+      setPassword(forgotNewPass);
+    } else {
+      setForgotError(res.message || (isBn ? 'ভুল ভেরিফিকেশন কোড।' : 'Invalid verification code.'));
+    }
+  };
 
   // Pre-configured demo credentials for instantaneous testing
   const demoAccounts = {
@@ -556,13 +615,7 @@ const Login = ({ setActivePage }) => {
                 </label>
                 <button
                   type="button"
-                  onClick={() => {
-                    alert(
-                      isBn 
-                        ? 'পাসওয়ার্ড রিসেটের জন্য অ্যাডমিন হটলাইনে কল দিন: +880 1700-000000 অথবা সাপোর্ট ডেস্কে যোগাযোগ করুন।' 
-                        : 'Contact IT Admin helpline at +880 1700-000000 to reset your portal password.'
-                    );
-                  }}
+                  onClick={openForgotModal}
                   className="text-teal-600 dark:text-teal-400 hover:underline font-semibold"
                 >
                   {isBn ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot Password?'}
@@ -611,6 +664,191 @@ const Login = ({ setActivePage }) => {
         </div>
 
       </div>
+
+      {/* ========================================================
+          EMAIL-VERIFIED FORGOT PASSWORD MODAL
+         ======================================================== */}
+      {isForgotOpen && (
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setIsForgotOpen(false); }}
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
+            
+            {/* Modal Header */}
+            <div className="bg-gradient-to-r from-teal-700 to-sky-800 p-5 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-black text-base">
+                    {isBn ? 'ইমেইলের মাধ্যমে পাসওয়ার্ড রিসেট' : 'Reset Password via Email'}
+                  </h3>
+                  <p className="text-[11px] text-teal-100">
+                    {isBn ? 'আপনার নিবন্ধিত ইমেইলে ভেরিফিকেশন কোড পাঠানো হবে' : 'A 6-digit verification code will be sent to your email'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsForgotOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-600 flex items-center justify-center transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {forgotError && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{forgotError}</span>
+                </div>
+              )}
+
+              {forgotStep === 'request' && (
+                <form onSubmit={handleSendResetCode} className="space-y-4 text-xs">
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      {isBn ? 'আপনার ইউজার আইডি বা নিবন্ধিত ইমেইল *' : 'Enter User ID or Registered Email *'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      value={forgotInput}
+                      onChange={(e) => setForgotInput(e.target.value)}
+                      placeholder={isBn ? 'যেমন: P01, P15 অথবা name@gmail.com' : 'e.g. P01, P15 or name@gmail.com'}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={forgotLoading}
+                    className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold flex items-center justify-center gap-2 shadow-md transition-all"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>
+                      {forgotLoading
+                        ? (isBn ? 'ইমেইলে কোড পাঠানো হচ্ছে...' : 'Sending Verification Code...')
+                        : (isBn ? 'ইমেইলে ভেরিফিকেশন কোড পাঠান' : 'Send Verification Code to Email')}
+                    </span>
+                  </button>
+                </form>
+              )}
+
+              {forgotStep === 'verify' && forgotMeta && (
+                <form onSubmit={handleVerifyReset} className="space-y-4 text-xs">
+                  <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+                    <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>
+                        {isBn
+                          ? `ইমেইলে ৬-সংখ্যার কোড পাঠানো হয়েছে (${forgotMeta.maskedEmail})`
+                          : `6-digit code sent to ${forgotMeta.maskedEmail}`}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-white dark:bg-slate-800 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                        {isBn ? 'ইমেইল কোড:' : 'Email OTP:'} <strong>{forgotMeta.otpCode}</strong>
+                      </span>
+                      <a
+                        href={forgotMeta.gmailUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-400 hover:underline"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        <span>{isBn ? 'জিমেইলে দেখুন / পাঠান' : 'Open in Gmail'}</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {isBn ? '৬-সংখ্যার ইমেইল কোড *' : '6-Digit Email Verification Code *'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={6}
+                      value={forgotOtp}
+                      onChange={(e) => setForgotOtp(e.target.value)}
+                      placeholder="123456"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold tracking-widest text-center text-sm text-slate-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {isBn ? 'নতুন পাসওয়ার্ড *' : 'New Password *'}
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={forgotNewPass}
+                      onChange={(e) => setForgotNewPass(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-slate-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {isBn ? 'নতুন পাসওয়ার্ড নিশ্চিত করুন *' : 'Confirm New Password *'}
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={forgotConfirmPass}
+                      onChange={(e) => setForgotConfirmPass(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-slate-900 dark:text-white"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={forgotLoading}
+                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition-all"
+                  >
+                    {forgotLoading
+                      ? (isBn ? 'আপডেট হচ্ছে...' : 'Resetting Password...')
+                      : (isBn ? 'কোড যাচাই ও পাসওয়ার্ড পরিবর্তন করুন' : 'Verify Code & Reset Password')}
+                  </button>
+                </form>
+              )}
+
+              {forgotStep === 'done' && (
+                <div className="text-center py-4 space-y-4">
+                  <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-8 h-8" />
+                  </div>
+                  <h4 className="text-lg font-black text-slate-900 dark:text-white">
+                    {isBn ? 'পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে!' : 'Password Reset Successful!'}
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    {isBn
+                      ? `এখন আপনার আইডি (${forgotMeta?.targetId}) ও নতুন পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।`
+                      : `You can now sign in with your ID (${forgotMeta?.targetId}) and your new password.`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsForgotOpen(false)}
+                    className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md"
+                  >
+                    {isBn ? 'নতুন পাসওয়ার্ড দিয়ে লগইন করুন' : 'Proceed to Sign In'}
+                  </button>
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

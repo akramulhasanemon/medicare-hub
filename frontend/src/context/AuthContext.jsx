@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { dispatchRegistrationNotifications } from '../services/notificationService';
+import { dispatchRegistrationNotifications, sendPasswordResetEmail } from '../services/notificationService';
 
 const AuthContext = createContext(null);
 
@@ -450,6 +450,143 @@ export const AuthProvider = ({ children }) => {
     };
   };
 
+  const requestPasswordReset = async (identifierOrEmail) => {
+    const raw = String(identifierOrEmail || '').trim();
+    if (!raw) {
+      return { success: false, message: 'Please enter your User ID or Email address.' };
+    }
+    const upper = raw.toUpperCase();
+    const lower = raw.toLowerCase();
+
+    const registeredUsers = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
+    const doctors = JSON.parse(localStorage.getItem('medicare_doctors') || '[]');
+    const labStaff = JSON.parse(localStorage.getItem('medicare_lab_employees') || '[]');
+    const accountsStaff = JSON.parse(localStorage.getItem('medicare_accounts_staff') || '[]');
+
+    const demoFallbacks = [
+      { id: 2, patient_id: 'P01', name: 'John Doe', email: 'patient@medicare.com', role: 'patient' },
+      { id: 101, patient_id: 'D101', doctor_code: 'D101', name: 'Prof. Dr. Mahfuzur Rahman', email: 'doctor@medicare.com', role: 'doctor' },
+      { id: 201, patient_id: 'L101', employee_code: 'L101', name: 'Dr. Mahmudul Hasan', email: 'lab@medicare.com', role: 'lab_staff' },
+      { id: 301, patient_id: 'A101', account_code: 'A101', name: 'Kamal Hossain', email: 'accounts@medicare.com', role: 'accountant' },
+      { id: 1, patient_id: 'ADMIN', name: 'MediCare Admin', email: 'admin@medicare.com', role: 'admin' }
+    ];
+
+    const matchRecord = (u) => {
+      const code = String(u.patient_id || u.doctor_code || u.employee_code || u.account_code || '').trim().toUpperCase();
+      const mail = String(u.email || '').trim().toLowerCase();
+      return (code && code === upper) || (mail && mail === lower);
+    };
+
+    let found =
+      registeredUsers.find(matchRecord) ||
+      doctors.find(matchRecord) ||
+      labStaff.find(matchRecord) ||
+      accountsStaff.find(matchRecord) ||
+      demoFallbacks.find(matchRecord);
+
+    if (!found) {
+      return {
+        success: false,
+        message: 'No account found with that User ID or Email address.'
+      };
+    }
+
+    const targetId = String(found.patient_id || found.doctor_code || found.employee_code || found.account_code || upper).toUpperCase();
+    const targetEmail = found.email || `${targetId.toLowerCase()}@medicare.com`;
+    const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+
+    localStorage.setItem('medicare_password_reset_otp', JSON.stringify({
+      targetId,
+      email: targetEmail,
+      role: found.role || 'patient',
+      name: found.name,
+      otp: otpCode,
+      expiresAt: Date.now() + 10 * 60 * 1000 // 10 mins
+    }));
+
+    const emailRes = await sendPasswordResetEmail({ ...found, patient_id: targetId, email: targetEmail }, otpCode);
+
+    const [localPart, domainPart] = targetEmail.split('@');
+    const maskedEmail = domainPart
+      ? `${localPart.slice(0, 2)}${'*'.repeat(Math.max(2, localPart.length - 2))}@${domainPart}`
+      : targetEmail;
+
+    return {
+      success: true,
+      targetId,
+      name: found.name,
+      email: targetEmail,
+      maskedEmail,
+      otpCode,
+      gmailUrl: emailRes.gmailUrl
+    };
+  };
+
+  const verifyAndResetPassword = async (otpInput, newPassword) => {
+    const saved = localStorage.getItem('medicare_password_reset_otp');
+    if (!saved) {
+      return { success: false, message: 'No active password reset request found. Please request a new code.' };
+    }
+
+    const parsed = JSON.parse(saved);
+    if (Date.now() > parsed.expiresAt) {
+      localStorage.removeItem('medicare_password_reset_otp');
+      return { success: false, message: 'Verification code expired. Please request a new code.' };
+    }
+
+    if (String(otpInput || '').trim() !== String(parsed.otp)) {
+      return { success: false, message: 'Invalid verification code. Please check your email and try again.' };
+    }
+
+    if (!newPassword || newPassword.length < 4) {
+      return { success: false, message: 'New password must be at least 4 characters long.' };
+    }
+
+    const targetId = String(parsed.targetId).toUpperCase();
+
+    // Update in registeredUsers (or create override entry if demo user)
+    const registeredUsers = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
+    const regIdx = registeredUsers.findIndex(u => {
+      const c = String(u.patient_id || u.doctor_code || u.employee_code || u.account_code || '').trim().toUpperCase();
+      return c === targetId;
+    });
+    if (regIdx !== -1) {
+      registeredUsers[regIdx].password = newPassword;
+      localStorage.setItem('medicare_registered_users', JSON.stringify(registeredUsers));
+    } else {
+      registeredUsers.push({
+        id: Date.now(),
+        patient_id: targetId,
+        name: parsed.name || targetId,
+        email: parsed.email,
+        role: parsed.role || 'patient',
+        password: newPassword
+      });
+      localStorage.setItem('medicare_registered_users', JSON.stringify(registeredUsers));
+    }
+
+    // Also update role-specific lists if present
+    const updateList = (key, codeField) => {
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const idx = list.findIndex(item => String(item[codeField] || '').trim().toUpperCase() === targetId);
+      if (idx !== -1) {
+        list[idx].password = newPassword;
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+    };
+    updateList('medicare_doctors', 'doctor_code');
+    updateList('medicare_lab_employees', 'employee_code');
+    updateList('medicare_accounts_staff', 'account_code');
+
+    localStorage.removeItem('medicare_password_reset_otp');
+
+    return {
+      success: true,
+      targetId,
+      message: 'Password has been reset successfully!'
+    };
+  };
+
   const logout = () => {
     setUser(null);
     setToken('');
@@ -464,6 +601,8 @@ export const AuthProvider = ({ children }) => {
       login, 
       register, 
       updateUserProfile,
+      requestPasswordReset,
+      verifyAndResetPassword,
       logout, 
       isAdmin: user?.role === 'admin',
       isDoctor: user?.role === 'doctor',

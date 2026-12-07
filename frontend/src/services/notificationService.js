@@ -258,3 +258,69 @@ export const dispatchRegistrationNotifications = async (user) => {
     dispatched: true
   };
 };
+
+/**
+ * Send Password Reset Verification Code (OTP) via Email
+ */
+export const sendPasswordResetEmail = async (targetUser, otpCode) => {
+  const email = targetUser.email || 'user@medicare.com';
+  const name = targetUser.name || 'Valued Member';
+  const id = targetUser.patient_id || targetUser.doctor_code || targetUser.account_code || targetUser.employee_code || 'USER';
+  const subject = `Password Reset Verification Code: ${otpCode} — ShasthoPulse / MediCare Hub`;
+  const bodyText = `Dear ${name},
+
+We received a request to reset the password for your ShasthoPulse / MediCare Hub account (ID: ${id}).
+
+Your 6-Digit Email Verification Code: ${otpCode}
+(This code is valid for 10 minutes.)
+
+If you did not request a password reset, please ignore this email or contact our support desk at +880 1700-000000.
+
+Regards,
+ShasthoPulse / MediCare Hub Security Team`;
+
+  let apiDelivered = false;
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: '0cb0bb0e-6f81-4322-8349-f53e3df6a1f8',
+        name: `ShasthoPulse Security (${name})`,
+        email,
+        subject,
+        message: bodyText
+      })
+    });
+    if (res.ok) apiDelivered = true;
+  } catch (err) {
+    console.log('Password reset email relay skipped, logged locally:', err);
+  }
+
+  const emailRecord = {
+    id: `EMAIL-RESET-${Date.now()}`,
+    type: 'email',
+    recipient: email,
+    recipient_name: name,
+    patient_id: id,
+    role: targetUser.role || 'patient',
+    subject,
+    body: bodyText,
+    status: apiDelivered ? 'Delivered via Web Mail Relay' : 'Sent to Email Outbox',
+    sender: 'ShasthoPulse Security <no-reply@medicare-hub.com>',
+    timestamp: new Date().toISOString(),
+    timeFormatted: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  };
+
+  saveNotification(emailRecord);
+
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+  return {
+    success: true,
+    email,
+    otpCode,
+    gmailUrl,
+    apiDelivered
+  };
+};
