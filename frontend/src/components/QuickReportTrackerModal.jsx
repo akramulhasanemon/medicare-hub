@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -27,24 +27,35 @@ const QuickReportTrackerModal = ({ isOpen, onClose, initialToken = '', setActive
   const userRole = String(user?.role || '').toLowerCase();
   const isStaffOrAdmin = ['admin', 'lab_staff', 'doctor', 'accountant'].includes(userRole);
 
-  // Strict privacy: Patients can ONLY access bookings belonging to their own logged-in ID / phone / name.
-  // Guests (not logged in) have zero access.
+  // Reset search state whenever modal opens or logged-in user changes
+  useEffect(() => {
+    setMatchedBooking(null);
+    setHasSearched(false);
+    setQuery(initialToken || '');
+  }, [isOpen, user?.id, user?.patient_id, initialToken]);
+
+  // Strict privacy: Patients can ONLY access bookings belonging to their own logged-in Patient ID.
+  // Never match by phone/name if the booking has a different patient_id!
   const accessibleBookings = useMemo(() => {
     if (!user) return [];
     if (isStaffOrAdmin) return labBookings;
 
-    const myId = user.patient_id ? String(user.patient_id).toUpperCase() : null;
+    const myId = user.patient_id ? String(user.patient_id).trim().toUpperCase() : null;
     const myPhone = user.phone ? String(user.phone).trim() : null;
     const myName = user.name ? String(user.name).trim().toLowerCase() : null;
 
     return labBookings.filter((b) => {
-      const bId = b.patient_id ? String(b.patient_id).toUpperCase() : null;
+      const bId = b.patient_id ? String(b.patient_id).trim().toUpperCase() : null;
       const bPhone = b.patient_phone ? String(b.patient_phone).trim() : null;
       const bName = b.patient_name ? String(b.patient_name).trim().toLowerCase() : null;
 
-      if (myId && bId && bId === myId) return true;
+      // If booking has a patient_id and user has a patient_id, they MUST match strictly
+      if (myId && bId) return bId === myId;
+      // If user has patient_id but booking doesn't, do not leak other users' records
+      if (myId && !bId) return false;
+      // Fallback only when neither has patient_id
       if (myPhone && bPhone && bPhone === myPhone) return true;
-      if (!myId && myName && bName && bName === myName) return true;
+      if (myName && bName && bName === myName) return true;
       return false;
     });
   }, [user, isStaffOrAdmin, labBookings]);
