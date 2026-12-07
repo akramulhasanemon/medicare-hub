@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { 
   FlaskConical, 
   CheckCircle2, 
@@ -19,6 +20,7 @@ import {
 const LabTests = ({ setActivePage }) => {
   const { labTests, bookLabTest } = useData();
   const { user } = useAuth();
+  const { isBn } = useLanguage();
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(null);
@@ -77,13 +79,15 @@ const LabTests = ({ setActivePage }) => {
         <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-cyan-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-2 max-w-2xl">
             <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-white/20 tracking-wider inline-flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5" /> ISO 15189 Certified Pathology
+              <FlaskConical className="w-3.5 h-3.5" /> {isBn ? 'আইএসও ১৫১৮৯ অনুমোদিত প্যাথলজি' : 'ISO 15189 Certified Pathology'}
             </span>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              Diagnostic Health Checkups & Lab Tests
+              {isBn ? 'ডায়াগনস্টিক হেলথ চেকআপ ও ল্যাব টেস্ট' : 'Diagnostic Health Checkups & Lab Tests'}
             </h1>
             <p className="text-blue-100 text-xs sm:text-sm">
-              Preventive full body profiles, cardiac screens, and hormone panels with 100% painless home sample collection and digital report delivery.
+              {isBn
+                ? 'ফুল বডি প্রোফাইল, কার্ডিয়াক স্ক্রিন ও হরমোন প্যানেল পরীক্ষা—বাসা থেকে স্যাম্পল সংগ্রহ ও অনলাইনে রিপোর্ট ডেলিভারি।'
+                : 'Preventive full body profiles, cardiac screens, and hormone panels with 100% painless home sample collection and digital report delivery.'}
             </p>
           </div>
 

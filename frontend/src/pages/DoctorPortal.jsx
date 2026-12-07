@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import ProfileSettingsView from '../components/ProfileSettingsView';
 import { 
   Stethoscope, 
@@ -31,6 +32,7 @@ import {
 
 const DoctorPortal = ({ setActivePage }) => {
   const { user } = useAuth();
+  const { isBn } = useLanguage();
   const { appointments, updateAppointmentStatus, prescriptions, issuePrescription, medicines, doctors } = useData();
 
   // Access Control Guard
@@ -41,15 +43,20 @@ const DoctorPortal = ({ setActivePage }) => {
           <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
             <AlertCircle className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Access Restricted / অনুমতি নেই</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            {isBn ? 'অনুমতি সংরক্ষিত' : 'Access Restricted'}
+          </h2>
           <p className="text-xs text-slate-500">
-            এই পোর্টালটি শুধুমাত্র নিবন্ধিত ডাক্তারদের (D101+) জন্য সংরক্ষিত। আপনার বর্তমান রোল: <strong>{user?.role || 'Guest'}</strong>
+            {isBn
+              ? 'এই পোর্টালটি শুধুমাত্র নিবন্ধিত ডাক্তারদের (D101+) জন্য সংরক্ষিত। আপনার বর্তমান রোল: '
+              : 'This portal is restricted to registered doctors (D101+). Your current role: '}
+            <strong>{user?.role || (isBn ? 'অতিথি' : 'Guest')}</strong>
           </p>
           <button
             onClick={() => setActivePage(user?.role === 'patient' ? 'patient-dashboard' : 'home')}
             className="w-full bg-cyan-600 text-white font-bold py-2.5 rounded-xl text-xs"
           >
-            Go to Your Designated Portal
+            {isBn ? 'আপনার নির্ধারিত পোর্টালে যান' : 'Go to Your Designated Portal'}
           </button>
         </div>
       </div>
@@ -385,7 +392,7 @@ const DoctorPortal = ({ setActivePage }) => {
             }`}
           >
             <Settings className="w-4 h-4 text-purple-400" />
-            Profile & Security (প্রোফাইল সেটিংস)
+            {isBn ? 'প্রোফাইল ও নিরাপত্তা' : 'Profile & Security'}
           </button>
         </div>
 
@@ -819,7 +826,7 @@ const DoctorPortal = ({ setActivePage }) => {
                   className="flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold transition-all shadow-sm"
                 >
                   <X className="w-4 h-4" />
-                  <span>Close (কেটে দিন)</span>
+                  <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
                 </button>
               </div>
             </div>
@@ -946,7 +953,7 @@ const DoctorPortal = ({ setActivePage }) => {
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md shadow-rose-600/20 transition-all"
                 >
                   <X className="w-4 h-4" />
-                  <span>Close (কেটে দিন)</span>
+                  <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
                 </button>
               </div>
             </div>

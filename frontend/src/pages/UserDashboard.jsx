@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import ProfileSettingsView from '../components/ProfileSettingsView';
 import { 
   Calendar, 
@@ -36,6 +37,7 @@ import {
 
 const UserDashboard = ({ setActivePage, onOpenTracker }) => {
   const { user } = useAuth();
+  const { isBn } = useLanguage();
   const { 
     patientAppointments, 
     openBookingModal,
@@ -55,9 +57,14 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
           <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
             <AlertCircle className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Access Restricted / অনুমতি নেই</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            {isBn ? 'অনুমতি সংরক্ষিত' : 'Access Restricted'}
+          </h2>
           <p className="text-xs text-slate-500">
-            এই পোর্টালটি শুধুমাত্র রোগীদের জন্য সংরক্ষিত। আপনার অ্যাকাউন্ট রোল: <strong className="capitalize">{user?.role || 'Guest'}</strong>
+            {isBn
+              ? 'এই পোর্টালটি শুধুমাত্র রোগীদের জন্য সংরক্ষিত। আপনার অ্যাকাউন্ট রোল: '
+              : 'This portal is restricted to registered patients. Your account role: '}
+            <strong className="capitalize">{user?.role || (isBn ? 'অতিথি' : 'Guest')}</strong>
           </p>
           <button
             onClick={() => {
@@ -418,7 +425,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
             }`}
           >
             <FileText className="w-4 h-4" />
-            My Prescriptions (প্রেসক্রিপশন) ({(patientPrescriptions || []).length})
+            {isBn ? `আমার প্রেসক্রিপশন (${(patientPrescriptions || []).length})` : `My Prescriptions (${(patientPrescriptions || []).length})`}
           </button>
 
           <button
@@ -430,7 +437,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
             }`}
           >
             <Truck className="w-4 h-4" />
-            Medicine Orders ({patientOrders.length})
+            {isBn ? `ওষুধের অর্ডার (${patientOrders.length})` : `Medicine Orders (${patientOrders.length})`}
           </button>
 
           <button
@@ -442,7 +449,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
             }`}
           >
             <FlaskConical className="w-4 h-4" />
-            Lab Tests & Diagnostics ({displayLabBookings.length})
+            {isBn ? `ল্যাব টেস্ট ও রিপোর্ট (${displayLabBookings.length})` : `Lab Tests & Diagnostics (${displayLabBookings.length})`}
           </button>
 
           {/* Quick Track Report in Patient Portal */}
@@ -453,7 +460,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
               className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 shadow-xs transition-all active:scale-95 shimmer-badge"
             >
               <Search className="w-4 h-4 text-blue-600" />
-              <span>Track Report (রিপোর্ট ট্র্যাকিং)</span>
+              <span>{isBn ? 'রিপোর্ট ট্র্যাকিং' : 'Track Report'}</span>
               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span>
             </button>
           )}
@@ -467,7 +474,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
             }`}
           >
             <Settings className="w-4 h-4 text-cyan-500" />
-            Profile & Security (প্রোফাইল সেটিংস)
+            {isBn ? 'প্রোফাইল ও নিরাপত্তা' : 'Profile & Security'}
           </button>
         </div>
 
@@ -560,7 +567,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
               <div>
                 <h3 className="font-extrabold text-xl text-slate-900 flex items-center gap-2">
                   <FileText className="w-6 h-6 text-purple-700" />
-                  <span>My Digital Prescriptions & Clinical Advice (আমার প্রেসক্রিপশন ও ডাক্তারি পরামর্শ)</span>
+                  <span>{isBn ? 'আমার ডিজিটাল প্রেসক্রিপশন ও ডাক্তারি পরামর্শ' : 'My Digital Prescriptions & Clinical Advice'}</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   ডাক্তার প্রেসক্রিপশন সাবমিট করার পর আপনার রোগীর আইডিতে ({user?.patient_id || 'P01'}) সরাসরি চলে আসে। এখান থেকে যেকোনো সময় অফিসিয়াল PDF ডাউনলোড বা প্রিন্ট করুন।
@@ -645,7 +652,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                       <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                         <div className="space-y-0.5">
                           <span className="text-[10px] font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1">
-                            <FlaskConical className="w-3.5 h-3.5 text-blue-600" /> Advised Diagnostic Investigations (ল্যাব টেস্ট পরামর্শ):
+                            <FlaskConical className="w-3.5 h-3.5 text-blue-600" /> {isBn ? 'পরামর্শকৃত ল্যাব টেস্ট:' : 'Advised Diagnostic Investigations:'}
                           </span>
                           <span className="font-semibold text-slate-800">
                             {Array.isArray(rx.tests_advised) ? rx.tests_advised.join(', ') : rx.tests_advised}
@@ -674,7 +681,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                         className="flex items-center justify-center gap-2 bg-purple-700 hover:bg-purple-800 text-white font-bold px-5 py-2.5 rounded-2xl text-xs shadow-md shadow-purple-700/20 transition-all active:scale-95"
                       >
                         <Printer className="w-4 h-4" />
-                        <span>View & Download Official Prescription (ডাউনলোড করুন)</span>
+                        <span>{isBn ? 'অফিসিয়াল প্রেসক্রিপশন দেখুন ও ডাউনলোড করুন' : 'View & Download Official Prescription'}</span>
                       </button>
                     </div>
                   </div>
@@ -741,7 +748,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
               <div>
                 <h3 className="font-extrabold text-xl text-slate-900 flex items-center gap-2">
                   <FlaskConical className="w-6 h-6 text-blue-600" />
-                  <span>My Diagnostic Tests & Lab Reports (আমার ল্যাব টেস্ট ও রিপোর্ট)</span>
+                  <span>{isBn ? 'আমার ডায়াগনস্টিক টেস্ট ও ল্যাব রিপোর্ট' : 'My Diagnostic Tests & Lab Reports'}</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   Real-time sample processing tracking, auto-analyzer status & official verified report printouts.
@@ -859,7 +866,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-slate-800 flex items-center gap-1.5">
                             <Activity className="w-4 h-4 text-blue-600" />
-                            <span>Live Report Processing Tracker (লাইভ রিপোর্ট ট্র্যাকিং স্ট্যাটাস):</span>
+                            <span>{isBn ? 'লাইভ রিপোর্ট প্রসেসিং ট্র্যাকিং স্ট্যাটাস:' : 'Live Report Processing Tracker:'}</span>
                           </span>
                           <span className="text-[11px] font-mono text-slate-500">
                             {isCompleted ? 'Report Released & Digitally Signed' : isConfirmed ? 'Estimated: within 1-2 hours' : 'Awaiting Sample Draw'}
@@ -969,7 +976,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                               className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black px-6 py-2.5 rounded-xl shadow-md shadow-emerald-700/20 text-xs transition-all active:scale-95"
                             >
                               <Printer className="w-4 h-4" />
-                              <span>View & Print Official Lab Report (রিপোর্ট প্রিন্ট করুন)</span>
+                              <span>{isBn ? 'অফিসিয়াল ল্যাব রিপোর্ট দেখুন ও প্রিন্ট করুন' : 'View & Print Official Lab Report'}</span>
                             </button>
                           ) : (
                             <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-bold">
@@ -1013,7 +1020,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                 title="Close Slip"
                 className="flex items-center gap-1 bg-white/20 hover:bg-rose-600 text-white px-2.5 py-1.5 rounded-xl font-bold transition-all shadow-sm"
               >
-                <span>Close (কেটে দিন) ✕</span>
+                <span>{isBn ? 'বন্ধ করুন ✕' : 'Close ✕'}</span>
               </button>
             </div>
 
@@ -1101,7 +1108,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                   className="flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-xl font-bold transition-all shadow-sm"
                 >
                   <X className="w-4 h-4" />
-                  <span>Close (কেটে দিন)</span>
+                  <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
                 </button>
               </div>
             </div>
@@ -1232,7 +1239,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md shadow-rose-600/20 transition-all"
                 >
                   <X className="w-4 h-4" />
-                  <span>Close (কেটে দিন)</span>
+                  <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
                 </button>
               </div>
             </div>
@@ -1269,7 +1276,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                   className="flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-xl font-bold transition-all shadow-sm"
                 >
                   <X className="w-4 h-4" />
-                  <span>Close (কেটে দিন)</span>
+                  <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
                 </button>
               </div>
             </div>
@@ -1462,7 +1469,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md shadow-rose-600/20 transition-all"
                 >
                   <X className="w-4 h-4" />
-                  <span>Close (কেটে দিন)</span>
+                  <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
                 </button>
               </div>
             </div>

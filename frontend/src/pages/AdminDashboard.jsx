@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { dispatchRegistrationNotifications } from '../services/notificationService';
 import {
   Users,
@@ -44,6 +45,7 @@ import {
 
 const AdminDashboard = ({ setActivePage }) => {
   const { user } = useAuth();
+  const { isBn } = useLanguage();
   const {
     appointments,
     updateAppointmentStatus,
@@ -95,9 +97,14 @@ const AdminDashboard = ({ setActivePage }) => {
           <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
             <AlertCircle className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Admin Clearance Required</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            {isBn ? 'অ্যাডমিন অনুমোদন প্রয়োজন' : 'Admin Clearance Required'}
+          </h2>
           <p className="text-xs text-slate-500">
-            এই কমান্ড সেন্টারটি শুধুমাত্র প্রধান অ্যাডমিনের জন্য সংরক্ষিত। আপনার বর্তমান অ্যাকাউন্ট রোল: <strong className="capitalize text-slate-800">{user?.role || 'Guest'}</strong>
+            {isBn
+              ? 'এই কমান্ড সেন্টারটি শুধুমাত্র প্রধান অ্যাডমিনের জন্য সংরক্ষিত। আপনার বর্তমান অ্যাকাউন্ট রোল: '
+              : 'This command center is restricted to the chief administrator. Your current role: '}
+            <strong className="capitalize text-slate-800">{user?.role || (isBn ? 'অতিথি' : 'Guest')}</strong>
           </p>
           <button
             onClick={() => {
@@ -109,7 +116,7 @@ const AdminDashboard = ({ setActivePage }) => {
             }}
             className="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
           >
-            Go to Your Designated Portal
+            {isBn ? 'আপনার নির্ধারিত পোর্টালে যান' : 'Go to Your Designated Portal'}
           </button>
         </div>
       </div>
@@ -699,15 +706,19 @@ const AdminDashboard = ({ setActivePage }) => {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                Clinic Administration
+                {isBn ? 'ক্লিনিক প্রশাসন' : 'Clinic Administration'}
               </span>
-              <span className="text-xs text-slate-400">Live Hospital & Staff Management</span>
+              <span className="text-xs text-slate-400">
+                {isBn ? 'লাইভ হাসপাতাল ও স্টাফ ম্যানেজমেন্ট' : 'Live Hospital & Staff Management'}
+              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-              MediCare Command Center
+              {isBn ? 'মেডিকেয়ার কমান্ড সেন্টার' : 'MediCare Command Center'}
             </h1>
             <p className="text-slate-400 text-xs sm:text-sm">
-              Real-time monitoring for doctor appointments, staff accounts (D101, L101, A101), lab tests, and hospital pharmacy.
+              {isBn
+                ? 'ডাক্তার অ্যাপয়েন্টমেন্ট, স্টাফ অ্যাকাউন্ট (D101, L101, A101), ল্যাব টেস্ট এবং হাসপাতাল ফার্মেসির রিয়েল-টাইম মনিটরিং।'
+                : 'Real-time monitoring for doctor appointments, staff accounts (D101, L101, A101), lab tests, and hospital pharmacy.'}
             </p>
           </div>
 
@@ -716,25 +727,25 @@ const AdminDashboard = ({ setActivePage }) => {
               onClick={() => setIsAddDoctorModalOpen(true)}
               className="flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-purple-600/30 transition-all text-xs"
             >
-              <Plus className="w-3.5 h-3.5" /> Add Doctor ({getNextDoctorCode()})
+              <Plus className="w-3.5 h-3.5" /> {isBn ? 'ডাক্তার যোগ করুন' : 'Add Doctor'} ({getNextDoctorCode()})
             </button>
             <button
               onClick={() => setIsAddLabModalOpen(true)}
               className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-600/30 transition-all text-xs"
             >
-              <Plus className="w-3.5 h-3.5" /> Add Lab Staff ({getNextLabCode()})
+              <Plus className="w-3.5 h-3.5" /> {isBn ? 'ল্যাব স্টাফ যোগ করুন' : 'Add Lab Staff'} ({getNextLabCode()})
             </button>
             <button
               onClick={() => setIsAddAccountsModalOpen(true)}
               className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-600/30 transition-all text-xs"
             >
-              <Plus className="w-3.5 h-3.5" /> Add Account Employee ({getNextAccountsCode()})
+              <Plus className="w-3.5 h-3.5" /> {isBn ? 'অ্যাকাউন্টস কর্মী যোগ' : 'Add Account Employee'} ({getNextAccountsCode()})
             </button>
             <button
               onClick={() => setIsAddPatientModalOpen(true)}
               className="flex items-center gap-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-cyan-600/30 transition-all text-xs"
             >
-              <UserPlus className="w-3.5 h-3.5" /> Add Patient ({getNextPatientCode()})
+              <UserPlus className="w-3.5 h-3.5" /> {isBn ? 'রোগী যোগ করুন' : 'Add Patient'} ({getNextPatientCode()})
             </button>
           </div>
         </div>
@@ -743,67 +754,67 @@ const AdminDashboard = ({ setActivePage }) => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider">Appointments</span>
+              <span className="text-xs font-bold uppercase tracking-wider">{isBn ? 'অ্যাপয়েন্টমেন্ট' : 'Appointments'}</span>
               <Calendar className="w-4 h-4 text-cyan-600" />
             </div>
             <div className="text-2xl font-black text-slate-900">{totalAppointments}</div>
             <div className="text-[11px] text-amber-600 font-semibold mt-1">
-              {pendingAppointments.length} pending review
+              {pendingAppointments.length} {isBn ? 'টি অপেক্ষমাণ' : 'pending review'}
             </div>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider">Patients (P01+)</span>
+              <span className="text-xs font-bold uppercase tracking-wider">{isBn ? 'রোগী (P01+)' : 'Patients (P01+)'}</span>
               <Users className="w-4 h-4 text-cyan-600" />
             </div>
             <div className="text-2xl font-black text-slate-900">{patientsList.length}</div>
             <div className="text-[11px] text-cyan-600 font-semibold mt-1">
-              Registered Patients
+              {isBn ? 'নিবন্ধিত রোগী' : 'Registered Patients'}
             </div>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider">Doctors (D101+)</span>
+              <span className="text-xs font-bold uppercase tracking-wider">{isBn ? 'ডাক্তার (D101+)' : 'Doctors (D101+)'}</span>
               <Stethoscope className="w-4 h-4 text-purple-600" />
             </div>
             <div className="text-2xl font-black text-slate-900">{doctors.length}</div>
             <div className="text-[11px] text-purple-600 font-semibold mt-1">
-              Active Specialists
+              {isBn ? 'সক্রিয় বিশেষজ্ঞ' : 'Active Specialists'}
             </div>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider">Lab Staff (L101+)</span>
+              <span className="text-xs font-bold uppercase tracking-wider">{isBn ? 'ল্যাব স্টাফ (L101+)' : 'Lab Staff (L101+)'}</span>
               <FlaskConical className="w-4 h-4 text-blue-600" />
             </div>
             <div className="text-2xl font-black text-slate-900">{labEmployees.length}</div>
             <div className="text-[11px] text-blue-600 font-semibold mt-1">
-              Technicians & Pathologists
+              {isBn ? 'টেকনিশিয়ান ও প্যাথলজিস্ট' : 'Technicians & Pathologists'}
             </div>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider">Accounts (A101+)</span>
+              <span className="text-xs font-bold uppercase tracking-wider">{isBn ? 'হিসাব বিভাগ (A101+)' : 'Accounts (A101+)'}</span>
               <Landmark className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="text-2xl font-black text-slate-900">{accountsStaff.length}</div>
             <div className="text-[11px] text-emerald-600 font-semibold mt-1">
-              Finance & Billing
+              {isBn ? 'ফাইন্যান্স ও বিলিং' : 'Finance & Billing'}
             </div>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider">Total Revenue</span>
+              <span className="text-xs font-bold uppercase tracking-wider">{isBn ? 'মোট আয়' : 'Total Revenue'}</span>
               <DollarSign className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="text-2xl font-black text-slate-900">৳ {grandRevenue.toLocaleString()}</div>
             <div className="text-[11px] text-emerald-600 font-semibold mt-1">
-              Live Combined Billing
+              {isBn ? 'লাইভ সমন্বিত বিলিং' : 'Live Combined Billing'}
             </div>
           </div>
         </div>
@@ -814,16 +825,16 @@ const AdminDashboard = ({ setActivePage }) => {
           <aside className="w-full lg:w-64 xl:w-72 shrink-0 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 lg:sticky lg:top-24 space-y-4">
             <div>
               <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Clinical & Operations
+                {isBn ? 'ক্লিনিক্যাল ও অপারেশনস' : 'Clinical & Operations'}
               </p>
               <nav className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
                 {[
-                  { id: 'appointments', label: 'Appointments', count: appointments.length, icon: Calendar, activeClass: 'bg-slate-900 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-slate-100 text-slate-600' },
-                  { id: 'patients', label: 'Patients', count: patientsList.length, icon: Users, activeClass: 'bg-cyan-700 text-white shadow-md shadow-cyan-700/20', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-cyan-50 text-cyan-700' },
-                  { id: 'pharmacy', label: 'Pharmacy Orders', count: pharmacyOrders.length, icon: Pill, activeClass: 'bg-emerald-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
-                  { id: 'lab', label: 'Lab Tests', count: labBookings.length, icon: FlaskConical, activeClass: 'bg-blue-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-blue-50 text-blue-700' },
-                  { id: 'ambulance', label: 'Ambulance SOS', count: ambulanceRequests.length, icon: Siren, activeClass: 'bg-rose-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-rose-50 text-rose-700' },
-                  { id: 'doctors', label: 'Doctors Roster', count: doctors.length, icon: Stethoscope, activeClass: 'bg-purple-800 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-purple-50 text-purple-700' },
+                  { id: 'appointments', label: isBn ? 'অ্যাপয়েন্টমেন্ট' : 'Appointments', count: appointments.length, icon: Calendar, activeClass: 'bg-slate-900 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-slate-100 text-slate-600' },
+                  { id: 'patients', label: isBn ? 'রোগী তালিকা' : 'Patients', count: patientsList.length, icon: Users, activeClass: 'bg-cyan-700 text-white shadow-md shadow-cyan-700/20', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-cyan-50 text-cyan-700' },
+                  { id: 'pharmacy', label: isBn ? 'ফার্মেসি অর্ডার' : 'Pharmacy Orders', count: pharmacyOrders.length, icon: Pill, activeClass: 'bg-emerald-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
+                  { id: 'lab', label: isBn ? 'ল্যাব টেস্ট' : 'Lab Tests', count: labBookings.length, icon: FlaskConical, activeClass: 'bg-blue-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-blue-50 text-blue-700' },
+                  { id: 'ambulance', label: isBn ? 'অ্যাম্বুলেন্স SOS' : 'Ambulance SOS', count: ambulanceRequests.length, icon: Siren, activeClass: 'bg-rose-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-rose-50 text-rose-700' },
+                  { id: 'doctors', label: isBn ? 'ডাক্তার তালিকা' : 'Doctors Roster', count: doctors.length, icon: Stethoscope, activeClass: 'bg-purple-800 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-purple-50 text-purple-700' },
                 ].map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
@@ -853,13 +864,13 @@ const AdminDashboard = ({ setActivePage }) => {
 
             <div className="pt-3 border-t border-slate-100">
               <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Staff & Finance
+                {isBn ? 'স্টাফ ও ফাইন্যান্স' : 'Staff & Finance'}
               </p>
               <nav className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
                 {[
-                  { id: 'lab_employees', label: 'Lab Employees', count: labEmployees.length, icon: FlaskConical, activeClass: 'bg-cyan-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-cyan-50 text-cyan-700' },
-                  { id: 'accounts_section', label: 'Accounts & Billing', count: allInvoices.length, icon: DollarSign, activeClass: 'bg-emerald-800 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
-                  { id: 'account_employees', label: 'Account Employees', count: accountsStaff.length, icon: Landmark, activeClass: 'bg-emerald-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
+                  { id: 'lab_employees', label: isBn ? 'ল্যাব কর্মী' : 'Lab Employees', count: labEmployees.length, icon: FlaskConical, activeClass: 'bg-cyan-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-cyan-50 text-cyan-700' },
+                  { id: 'accounts_section', label: isBn ? 'হিসাব ও বিলিং' : 'Accounts & Billing', count: allInvoices.length, icon: DollarSign, activeClass: 'bg-emerald-800 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
+                  { id: 'account_employees', label: isBn ? 'অ্যাকাউন্টস কর্মী' : 'Account Employees', count: accountsStaff.length, icon: Landmark, activeClass: 'bg-emerald-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
                 ].map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
@@ -1628,54 +1639,56 @@ const AdminDashboard = ({ setActivePage }) => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-3xl shadow-sm space-y-1">
                 <div className="flex items-center justify-between opacity-80 text-xs font-semibold">
-                  <span>Total Invoiced Revenue (মোট আদায়)</span>
+                  <span>{isBn ? 'মোট আদায়কৃত রাজস্ব' : 'Total Invoiced Revenue'}</span>
                   <DollarSign className="w-5 h-5" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-black font-mono">
                   ৳ {grandAccountsRevenue.toLocaleString()}
                 </div>
                 <p className="text-[11px] text-emerald-100">
-                  হাসপাতালের সকল ক্যাশিয়ার কাউন্টারের সর্বমোট সংগ্রহ
+                  {isBn ? 'হাসপাতালের সকল ক্যাশিয়ার কাউন্টারের সর্বমোট সংগ্রহ' : 'Total collection across all hospital cashier counters'}
                 </p>
               </div>
 
               <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-1">
                 <div className="flex items-center justify-between text-slate-400 text-xs font-semibold">
-                  <span>Total Vouchers Issued (মোট ভাউচার)</span>
+                  <span>{isBn ? 'মোট ইস্যুকৃত ভাউচার' : 'Total Vouchers Issued'}</span>
                   <Receipt className="w-5 h-5 text-emerald-600" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">
                   {allInvoices.length}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  সকল পেইড মানি রিসিপ্ট ও ক্যাশ ভাউচার সংখ্যা
+                  {isBn ? 'সকল পেইড মানি রিসিপ্ট ও ক্যাশ ভাউচার সংখ্যা' : 'Total paid money receipts and cash vouchers'}
                 </p>
               </div>
 
               <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-1">
                 <div className="flex items-center justify-between text-slate-400 text-xs font-semibold">
-                  <span>Active Billing Counters (অফিসার কাউন্টার)</span>
+                  <span>{isBn ? 'সক্রিয় বিলিং কাউন্টার' : 'Active Billing Counters'}</span>
                   <Landmark className="w-5 h-5 text-emerald-600" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">
                   {staffCollectionList.length}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  নিবন্ধিত হিসাব ও বিলিং কর্মকর্তা আইডি (A101+)
+                  {isBn ? 'নিবন্ধিত হিসাব ও বিলিং কর্মকর্তা আইডি (A101+)' : 'Registered accounts & billing officer IDs (A101+)'}
                 </p>
               </div>
             </div>
 
-            {/* SECTION 1: CASHIER ACCOUNT BREAKDOWN (কার আইডি থেকে কত টাকা আসলো) */}
+            {/* SECTION 1: CASHIER ACCOUNT BREAKDOWN */}
             <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <Landmark className="w-5 h-5 text-emerald-600" />
-                    <span>কার আইডি থেকে কত টাকা আসলো (Cashier Account-wise Collection)</span>
+                    <span>{isBn ? 'কার আইডি থেকে কত টাকা আসলো' : 'Cashier Account-wise Collection'}</span>
                   </h3>
                   <p className="text-xs text-slate-500">
-                    প্রতিটি হিসাব কর্মকর্তা (A101, A102, A103...) এর আইডি অনুযায়ী মোট আদায় ও ভাউচার পরিসংখ্যান
+                    {isBn
+                      ? 'প্রতিটি হিসাব কর্মকর্তা (A101, A102, A103...) এর আইডি অনুযায়ী মোট আদায় ও ভাউচার পরিসংখ্যান'
+                      : 'Total collection and voucher statistics per accounts officer ID (A101, A102, A103...)'}
                   </p>
                 </div>
                 {accountsFilterStaff !== 'ALL' && (
@@ -1683,7 +1696,7 @@ const AdminDashboard = ({ setActivePage }) => {
                     onClick={() => setAccountsFilterStaff('ALL')}
                     className="text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-bold px-3 py-1.5 rounded-xl border border-emerald-200 transition-colors"
                   >
-                    Reset Filter (সকল অফিসার দেখান)
+                    {isBn ? 'ফিল্টার রিসেট (সকল অফিসার দেখান)' : 'Reset Filter (Show All Officers)'}
                   </button>
                 )}
               </div>
@@ -1711,12 +1724,12 @@ const AdminDashboard = ({ setActivePage }) => {
                           </div>
                         </div>
                         <span className="text-[10px] font-bold bg-white text-slate-600 px-2 py-0.5 rounded border border-slate-200">
-                          {staff.invoiceCount} ভাউচার
+                          {staff.invoiceCount} {isBn ? 'ভাউচার' : 'Vouchers'}
                         </span>
                       </div>
 
                       <div className="bg-white p-3 rounded-xl border border-slate-200/80 flex items-baseline justify-between">
-                        <span className="text-xs text-slate-500 font-semibold">মোট সংগৃহীত টাকা:</span>
+                        <span className="text-xs text-slate-500 font-semibold">{isBn ? 'মোট সংগৃহীত টাকা:' : 'Total Collected:'}</span>
                         <span className="text-lg font-black text-emerald-700 font-mono">
                           ৳ {staff.totalCollected.toLocaleString()}
                         </span>
@@ -1724,11 +1737,11 @@ const AdminDashboard = ({ setActivePage }) => {
 
                       <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
                         <div className="bg-slate-100/70 p-2 rounded-lg">
-                          <span className="text-slate-400 block text-[10px]">নগদ আদায়</span>
+                          <span className="text-slate-400 block text-[10px]">{isBn ? 'নগদ আদায়' : 'Cash Collected'}</span>
                           <span className="font-bold font-mono text-slate-800">৳ {staff.cashTotal.toLocaleString()}</span>
                         </div>
                         <div className="bg-slate-100/70 p-2 rounded-lg">
-                          <span className="text-slate-400 block text-[10px]">ডিজিটাল / কার্ড</span>
+                          <span className="text-slate-400 block text-[10px]">{isBn ? 'ডিজিটাল / কার্ড' : 'Digital / Card'}</span>
                           <span className="font-bold font-mono text-slate-800">৳ {staff.digitalTotal.toLocaleString()}</span>
                         </div>
                       </div>
@@ -1743,7 +1756,11 @@ const AdminDashboard = ({ setActivePage }) => {
                         }`}
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        <span>{isSelected ? '✓ ফিল্টার সক্রিয় (Vouchers Listed)' : 'এই আইডির ভাউচার ফিল্টার করুন'}</span>
+                        <span>
+                          {isSelected
+                            ? (isBn ? '✓ ফিল্টার সক্রিয় (ভাউচার তালিকাভুক্ত)' : '✓ Filter Active (Vouchers Listed)')
+                            : (isBn ? 'এই আইডির ভাউচার ফিল্টার করুন' : 'Filter Vouchers by This ID')}
+                        </span>
                       </button>
                     </div>
                   );
@@ -1751,16 +1768,18 @@ const AdminDashboard = ({ setActivePage }) => {
               </div>
             </div>
 
-            {/* SECTION 2: VOUCHERS / INVOICES AUDIT LEDGER (কোন কোন ভাউচারে কত টাকা) */}
+            {/* SECTION 2: VOUCHERS / INVOICES AUDIT LEDGER */}
             <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <Receipt className="w-5 h-5 text-purple-600" />
-                    <span>কোন কোন ভাউচারে কত টাকা (Vouchers & Invoices Audit Ledger)</span>
+                    <span>{isBn ? 'কোন কোন ভাউচারে কত টাকা (ভাউচার ও ইনভয়েস লেজার)' : 'Vouchers & Invoices Audit Ledger'}</span>
                   </h3>
                   <p className="text-xs text-slate-500">
-                    প্রতিটি মানি রিসিপ্ট / ভাউচারের বিস্তারিত বিবরণ, সংগৃহীত টাকা ও ক্যাশিয়ার আইডি
+                    {isBn
+                      ? 'প্রতিটি মানি রিসিপ্ট / ভাউচারের বিস্তারিত বিবরণ, সংগৃহীত টাকা ও ক্যাশিয়ার আইডি'
+                      : 'Detailed breakdown of every money receipt, collected amount, and cashier ID'}
                   </p>
                 </div>
 
@@ -1769,7 +1788,7 @@ const AdminDashboard = ({ setActivePage }) => {
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
-                      placeholder="Search Voucher (INV-), Cashier, Patient..."
+                      placeholder={isBn ? 'ভাউচার (INV-), ক্যাশিয়ার, রোগী খুঁজুন...' : 'Search Voucher (INV-), Cashier, Patient...'}
                       value={accountsSearchQuery}
                       onChange={(e) => setAccountsSearchQuery(e.target.value)}
                       className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
@@ -1781,7 +1800,7 @@ const AdminDashboard = ({ setActivePage }) => {
                     onChange={(e) => setAccountsFilterStaff(e.target.value)}
                     className="bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs rounded-xl px-3 py-1.5 focus:bg-white focus:outline-none"
                   >
-                    <option value="ALL">All Cashiers (সব কাউন্টার)</option>
+                    <option value="ALL">{isBn ? 'সকল ক্যাশিয়ার কাউন্টার' : 'All Cashiers'}</option>
                     {staffCollectionList.map(s => (
                       <option key={s.code} value={s.code}>{s.code} - {s.name}</option>
                     ))}
@@ -1794,20 +1813,20 @@ const AdminDashboard = ({ setActivePage }) => {
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50 text-slate-500 font-bold uppercase border-b border-slate-200">
-                      <th className="py-3 px-4">Voucher No & Date</th>
-                      <th className="py-3 px-4">Cashier (Account ID)</th>
-                      <th className="py-3 px-4">Patient Information</th>
-                      <th className="py-3 px-4">Billed Services / Tests</th>
-                      <th className="py-3 px-4 text-center">Payment Method</th>
-                      <th className="py-3 px-4 text-right">Voucher Amount (টাকা)</th>
-                      <th className="py-3 px-4 text-center">Action</th>
+                      <th className="py-3 px-4">{isBn ? 'ভাউচার নং ও তারিখ' : 'Voucher No & Date'}</th>
+                      <th className="py-3 px-4">{isBn ? 'ক্যাশিয়ার (আইডি)' : 'Cashier (Account ID)'}</th>
+                      <th className="py-3 px-4">{isBn ? 'রোগীর তথ্য' : 'Patient Information'}</th>
+                      <th className="py-3 px-4">{isBn ? 'সেবা / টেস্ট সমূহ' : 'Billed Services / Tests'}</th>
+                      <th className="py-3 px-4 text-center">{isBn ? 'পেমেন্ট মাধ্যম' : 'Payment Method'}</th>
+                      <th className="py-3 px-4 text-right">{isBn ? 'ভাউচার পরিমাণ' : 'Voucher Amount'}</th>
+                      <th className="py-3 px-4 text-center">{isBn ? 'অ্যাকশন' : 'Action'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700">
                     {filteredAccountsInvoices.length === 0 ? (
                       <tr>
                         <td colSpan="7" className="py-8 text-center text-slate-400">
-                          কোন ভাউচার বা রিসিপ্ট পাওয়া যায়নি।
+                          {isBn ? 'কোন ভাউচার বা রিসিপ্ট পাওয়া যায়নি।' : 'No vouchers or receipts found.'}
                         </td>
                       </tr>
                     ) : (
@@ -1843,7 +1862,7 @@ const AdminDashboard = ({ setActivePage }) => {
                               ))}
                               {inv.items && inv.items.length > 2 && (
                                 <span className="text-[10px] text-slate-400 font-medium">
-                                  +{inv.items.length - 2} more items...
+                                  +{inv.items.length - 2} {isBn ? 'টি আরও আইটেম...' : 'more items...'}
                                 </span>
                               )}
                               {inv.referred_doctor && (
@@ -1871,7 +1890,7 @@ const AdminDashboard = ({ setActivePage }) => {
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold rounded-xl border border-purple-200 transition-colors text-xs"
                             >
                               <Receipt className="w-3.5 h-3.5" />
-                              <span>ভাউচার রশিদ</span>
+                              <span>{isBn ? 'ভাউচার রশিদ' : 'View Receipt'}</span>
                             </button>
                           </td>
                         </tr>
@@ -2190,7 +2209,9 @@ const AdminDashboard = ({ setActivePage }) => {
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number (মোবাইল নম্বর) *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                        {isBn ? 'মোবাইল নম্বর *' : 'Phone Number *'}
+                      </label>
                                     <input
                                       type="tel"
                                       required
@@ -2214,7 +2235,9 @@ const AdminDashboard = ({ setActivePage }) => {
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                        {isBn ? 'বর্তমান ঠিকানা *' : 'Present Address *'}
+                      </label>
                                   <input
                                     type="text"
                                     required
@@ -2334,7 +2357,9 @@ const AdminDashboard = ({ setActivePage }) => {
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number (মোবাইল নম্বর) *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                        {isBn ? 'মোবাইল নম্বর *' : 'Phone Number *'}
+                      </label>
                                     <input
                                       type="tel"
                                       required
@@ -2347,7 +2372,9 @@ const AdminDashboard = ({ setActivePage }) => {
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                        {isBn ? 'বর্তমান ঠিকানা *' : 'Present Address *'}
+                      </label>
                                   <input
                                     type="text"
                                     required
@@ -2466,7 +2493,9 @@ const AdminDashboard = ({ setActivePage }) => {
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number (মোবাইল নম্বর) *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                        {isBn ? 'মোবাইল নম্বর *' : 'Phone Number *'}
+                      </label>
                                     <input
                                       type="tel"
                                       required
@@ -2479,7 +2508,9 @@ const AdminDashboard = ({ setActivePage }) => {
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                        {isBn ? 'বর্তমান ঠিকানা *' : 'Present Address *'}
+                      </label>
                                   <input
                                     type="text"
                                     required
@@ -3320,7 +3351,7 @@ const AdminDashboard = ({ setActivePage }) => {
                                     className="w-4 h-4 text-emerald-600 rounded border-slate-300"
                                   />
                                   <label htmlFor="add-rx-req" className="font-bold text-slate-800 dark:text-slate-200">
-                                    Requires Doctor's Prescription (প্রেসক্রিপশন আবশ্যক)
+                                    {isBn ? 'ডাক্তারের প্রেসক্রিপশন আবশ্যক' : "Requires Doctor's Prescription"}
                                   </label>
                                 </div>
 
@@ -3740,7 +3771,9 @@ const AdminDashboard = ({ setActivePage }) => {
                                         </tr>
                                       )}
                                       <tr className="border-t-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black">
-                                        <td colSpan="2" className="py-2.5 px-3 text-right text-xs">Net Amount Paid (সর্বমোট পরিশোধিত):</td>
+                                        <td colSpan="2" className="py-2.5 px-3 text-right text-xs">
+                                          {isBn ? 'সর্বমোট পরিশোধিত:' : 'Net Amount Paid:'}
+                                        </td>
                                         <td className="py-2.5 px-3 text-right font-mono text-base">
                                           ৳ {Number(adminViewingReceipt.total_amount).toLocaleString()}
                                         </td>

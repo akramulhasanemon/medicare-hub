@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import { 
   Calculator, 
   Heart, 
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 
 const HealthTools = ({ setActivePage }) => {
+  const { isBn } = useLanguage();
   const [activeTool, setActiveTool] = useState('bmi'); // 'bmi' | 'bp' | 'water'
 
   // BMI State
@@ -77,13 +79,15 @@ const HealthTools = ({ setActivePage }) => {
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold">
             <Activity className="w-3.5 h-3.5" />
-            <span>Interactive Wellness Calculators</span>
+            <span>{isBn ? 'ইন্টারেক্টিভ স্বাস্থ্য ক্যালকুলেটর' : 'Interactive Wellness Calculators'}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Personal Health & Vitals Tools
+            {isBn ? 'ব্যক্তিগত স্বাস্থ্য ও ভাইটালস টুলস' : 'Personal Health & Vitals Tools'}
           </h1>
           <p className="text-slate-600 text-xs sm:text-sm">
-            Quickly assess your body metrics, blood pressure status, and daily hydration requirements.
+            {isBn
+              ? 'দ্রুত আপনার বিএমআই, রক্তচাপের অবস্থা এবং দৈনিক পানির চাহিদা পরিমাপ করুন।'
+              : 'Quickly assess your body metrics, blood pressure status, and daily hydration requirements.'}
           </p>
         </div>
 
@@ -98,7 +102,7 @@ const HealthTools = ({ setActivePage }) => {
             }`}
           >
             <Scale className="w-4 h-4" />
-            <span>BMI Index</span>
+            <span>{isBn ? 'বিএমআই সূচক' : 'BMI Index'}</span>
           </button>
 
           <button
@@ -110,7 +114,7 @@ const HealthTools = ({ setActivePage }) => {
             }`}
           >
             <Heart className="w-4 h-4" />
-            <span>Blood Pressure</span>
+            <span>{isBn ? 'রক্তচাপ' : 'Blood Pressure'}</span>
           </button>
 
           <button
@@ -122,7 +126,7 @@ const HealthTools = ({ setActivePage }) => {
             }`}
           >
             <Droplet className="w-4 h-4" />
-            <span>Hydration</span>
+            <span>{isBn ? 'পানির চাহিদা' : 'Hydration'}</span>
           </button>
         </div>
 

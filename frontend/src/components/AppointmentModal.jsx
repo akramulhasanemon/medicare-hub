@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { 
   X, 
   Calendar, 
@@ -23,6 +24,7 @@ const AppointmentModal = ({ setActivePage }) => {
   } = useData();
 
   const { user } = useAuth();
+  const { isBn } = useLanguage();
 
   const [formData, setFormData] = useState({
     doctor_id: '',

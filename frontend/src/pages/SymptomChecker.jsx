@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { 
   Bot, 
   Sparkles, 
@@ -31,6 +32,7 @@ const commonSymptoms = [
 
 const SymptomChecker = ({ setActivePage }) => {
   const { openBookingModal, doctors } = useData();
+  const { isBn } = useLanguage();
 
   const [selectedSymptoms, setSelectedSymptoms] = useState([]);
   const [duration, setDuration] = useState('2-3 days');
@@ -145,13 +147,15 @@ const SymptomChecker = ({ setActivePage }) => {
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold shadow-sm">
             <Bot className="w-4 h-4 text-cyan-600" />
-            <span>AI Health & Triage Assistant</span>
+            <span>{isBn ? 'এআই স্বাস্থ্য ও ট্রায়াজ সহকারী' : 'AI Health & Triage Assistant'}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Smart Symptom Checker
+            {isBn ? 'স্মার্ট সিম্পটম চেকার' : 'Smart Symptom Checker'}
           </h1>
           <p className="text-slate-600 text-xs sm:text-sm">
-            Select what you are experiencing to receive instant triage recommendations, department mapping, and relevant specialist matching.
+            {isBn
+              ? 'আপনার লক্ষণগুলো নির্বাচন করুন এবং তাৎক্ষণিক পরামর্শ, বিভাগ নির্ধারণ ও উপযুক্ত বিশেষজ্ঞ ডাক্তারের সাজেশন পান।'
+              : 'Select what you are experiencing to receive instant triage recommendations, department mapping, and relevant specialist matching.'}
           </p>
         </div>
 

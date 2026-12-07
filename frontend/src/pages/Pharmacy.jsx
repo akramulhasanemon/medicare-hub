@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { 
   Pill, 
   ShoppingCart, 
@@ -18,6 +19,7 @@ import {
 
 const Pharmacy = ({ setActivePage }) => {
   const { user } = useAuth();
+  const { isBn } = useLanguage();
   const { 
     medicines, 
     cart, 
@@ -77,13 +79,15 @@ const Pharmacy = ({ setActivePage }) => {
         <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-2 max-w-xl">
             <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-white/20 tracking-wider inline-flex items-center gap-1.5">
-              <Pill className="w-3.5 h-3.5" /> 100% Genuine Certified Medicines
+              <Pill className="w-3.5 h-3.5" /> {isBn ? '১০০% আসল ও অনুমোদিত ওষুধ' : '100% Genuine Certified Medicines'}
             </span>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              MediCare Online Pharmacy
+              {isBn ? 'মেডিকেয়ার অনলাইন ফার্মেসি' : 'MediCare Online Pharmacy'}
             </h1>
             <p className="text-emerald-100 text-xs sm:text-sm">
-              Order prescription drugs, daily wellness vitamins, and home healthcare devices with fast home delivery in Dhaka.
+              {isBn
+                ? 'প্রেসক্রিপশনের ওষুধ, ভিটামিন এবং স্বাস্থ্য সরঞ্জাম ঢাকায় দ্রুত হোম ডেলিভারিতে অর্ডার করুন।'
+                : 'Order prescription drugs, daily wellness vitamins, and home healthcare devices with fast home delivery in Dhaka.'}
             </p>
           </div>
 
@@ -100,7 +104,7 @@ const Pharmacy = ({ setActivePage }) => {
                 </span>
               )}
             </div>
-            <span>My Medicine Bag ({totalCartCount})</span>
+            <span>{isBn ? `আমার ওষুধের ব্যাগ (${totalCartCount})` : `My Medicine Bag (${totalCartCount})`}</span>
           </button>
         </div>
 
@@ -110,7 +114,7 @@ const Pharmacy = ({ setActivePage }) => {
             <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search medicines, devices, or pharmaceutical company (e.g. Napa, Omep, Omron)..."
+              placeholder={isBn ? 'ওষুধ, ডিভাইস বা ফার্মাসিউটিক্যাল কোম্পানির নাম লিখুন (যেমন: Napa, Omep)...' : 'Search medicines, devices, or pharmaceutical company (e.g. Napa, Omep, Omron)...'}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 import { hospitalStandardTests } from '../data/mockData';
 import ProfileSettingsView from '../components/ProfileSettingsView';
 import { 
@@ -34,6 +35,7 @@ import {
 
 const AccountsPortal = ({ setActivePage }) => {
   const { user } = useAuth();
+  const { isBn } = useLanguage();
   const { 
     invoices, 
     issueInvoice, 
@@ -55,15 +57,20 @@ const AccountsPortal = ({ setActivePage }) => {
           <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
             <AlertCircle className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Access Restricted / অনুমতি নেই</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            {isBn ? 'অনুমতি সংরক্ষিত' : 'Access Restricted'}
+          </h2>
           <p className="text-xs text-slate-500">
-            এই পোর্টালটি শুধুমাত্র হাসপাতালের হিসাব ও বিলিং কর্মকর্তাদের (A101+) জন্য সংরক্ষিত। আপনার বর্তমান রোল: <strong>{user?.role || 'Guest'}</strong>
+            {isBn
+              ? 'এই পোর্টালটি শুধুমাত্র হাসপাতালের হিসাব ও বিলিং কর্মকর্তাদের (A101+) জন্য সংরক্ষিত। আপনার বর্তমান রোল: '
+              : 'This portal is restricted to hospital accounts & billing officers (A101+). Your current role: '}
+            <strong>{user?.role || (isBn ? 'অতিথি' : 'Guest')}</strong>
           </p>
           <button
             onClick={() => setActivePage(user?.role === 'patient' ? 'patient-dashboard' : 'home')}
             className="w-full bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs"
           >
-            Go to Your Designated Portal
+            {isBn ? 'আপনার নির্ধারিত পোর্টালে যান' : 'Go to Your Designated Portal'}
           </button>
         </div>
       </div>
@@ -799,7 +806,7 @@ const AccountsPortal = ({ setActivePage }) => {
             }`}
           >
             <FileText className="w-4 h-4" />
-            Receipts Ledger Archive ({invoices.length})
+            {isBn ? `রিসিপ্ট লেজার আর্কাইভ (${invoices.length})` : `Receipts Ledger Archive (${invoices.length})`}
           </button>
 
           <button
@@ -811,7 +818,7 @@ const AccountsPortal = ({ setActivePage }) => {
             }`}
           >
             <TrendingUp className="w-4 h-4" />
-            Day-End Cash Reconciliation
+            {isBn ? 'দিনশেষ ক্যাশ হিসাব' : 'Day-End Cash Reconciliation'}
           </button>
 
           <button
@@ -823,7 +830,7 @@ const AccountsPortal = ({ setActivePage }) => {
             }`}
           >
             <User className="w-4 h-4" />
-            Patient Billing by ID (রোগীর হিসাব ও বিল)
+            {isBn ? 'রোগীর হিসাব ও বিল (আইডি দিয়ে)' : 'Patient Billing by ID'}
           </button>
 
           <button
@@ -835,7 +842,7 @@ const AccountsPortal = ({ setActivePage }) => {
             }`}
           >
             <Settings className="w-4 h-4 text-emerald-400" />
-            Profile & Security (প্রোফাইল সেটিংস)
+            {isBn ? 'প্রোফাইল ও নিরাপত্তা' : 'Profile & Security'}
           </button>
         </div>
 
@@ -1193,7 +1200,7 @@ const AccountsPortal = ({ setActivePage }) => {
                     </div>
                     <div>
                       <h4 className="font-extrabold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5">
-                        <span>Referred Doctor / Consultant (রেফার্ড ডাক্তার / পরামর্শক)</span>
+                        <span>{isBn ? 'রেফার্ড ডাক্তার / পরামর্শক' : 'Referred Doctor / Consultant'}</span>
                         <span className="text-[10px] bg-purple-100 text-purple-800 font-mono px-2 py-0.5 rounded-full border border-purple-200">
                           Invoice Tag
                         </span>
@@ -1375,7 +1382,7 @@ const AccountsPortal = ({ setActivePage }) => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-blue-900">
                       <FlaskConical className="w-4 h-4 text-blue-600" />
-                      <span>Search & Quick-Add Diagnostic Tests (ল্যাব টেস্ট সার্চ ও সিলেক্ট):</span>
+                      <span>{isBn ? 'ল্যাব টেস্ট সার্চ ও সিলেক্ট করুন:' : 'Search & Quick-Add Diagnostic Tests:'}</span>
                     </div>
                     <span className="text-[10px] text-blue-700 bg-white font-mono px-2 py-0.5 rounded-md border border-blue-200">
                       29 Standard Hospital Investigations
@@ -1584,7 +1591,7 @@ const AccountsPortal = ({ setActivePage }) => {
 
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label className="block font-bold text-slate-700">Discount Percentage (ছাড় - %)</label>
+                    <label className="block font-bold text-slate-700">{isBn ? 'ছাড়ের পরিমাণ (%)' : 'Discount Percentage (%)'}</label>
                     {discountPercent > 0 && (
                       <span className="text-[11px] font-mono font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
                         - ৳ {calculatedDiscount.toLocaleString()}
@@ -1950,7 +1957,7 @@ const AccountsPortal = ({ setActivePage }) => {
                   className="flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold transition-all shadow-sm"
                 >
                   <X className="w-4 h-4" />
-                  <span>Close (কেটে দিন)</span>
+                  <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
                 </button>
               </div>
             </div>
@@ -2098,7 +2105,7 @@ const AccountsPortal = ({ setActivePage }) => {
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md shadow-rose-600/20 transition-all"
                 >
                   <X className="w-4 h-4" />
-                  <span>Close (কেটে দিন)</span>
+                  <span>{isBn ? 'বন্ধ করুন' : 'Close'}</span>
                 </button>
               </div>
             </div>
