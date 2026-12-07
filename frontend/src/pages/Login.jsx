@@ -24,9 +24,10 @@ import {
 } from 'lucide-react';
 
 const Login = ({ setActivePage }) => {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const { isBn } = useLanguage();
 
+  const [loginCategory, setLoginCategory] = useState('patient'); // 'patient' | 'other'
   const [activeRole, setActiveRole] = useState('patient'); // patient | doctor | lab | accounts | admin
   const [identifier, setIdentifier] = useState('P01');
   const [password, setPassword] = useState('patient123');
@@ -104,6 +105,17 @@ const Login = ({ setActivePage }) => {
     }
   };
 
+  const switchCategory = (cat) => {
+    setLoginCategory(cat);
+    setErrorMsg('');
+    if (cat === 'patient') {
+      selectRole('patient');
+    } else {
+      const nextRole = activeRole === 'patient' ? 'doctor' : activeRole;
+      selectRole(nextRole);
+    }
+  };
+
   const selectRole = (roleKey) => {
     setActiveRole(roleKey);
     setErrorMsg('');
@@ -124,6 +136,27 @@ const Login = ({ setActivePage }) => {
 
     if (res.success) {
       const role = String(res.user?.role || '').toLowerCase();
+
+      // Enforce category separation: Patient tab -> only patient; Other tab -> only staff/admin
+      if (loginCategory === 'patient' && role !== 'patient') {
+        logout();
+        setErrorMsg(
+          isBn
+            ? 'ডাক্তার, ল্যাব, বিলিং বা অ্যাডমিন হিসেবে লগইন করতে উপরের "অন্যান্য লগইন" ট্যাব ব্যবহার করুন।'
+            : 'Please switch to "Other Login" above to sign in as Staff or Admin.'
+        );
+        return;
+      }
+      if (loginCategory === 'other' && role === 'patient') {
+        logout();
+        setErrorMsg(
+          isBn
+            ? 'রোগী হিসেবে লগইন করতে উপরের "রোগী লগইন" ট্যাব ব্যবহার করুন।'
+            : 'Please switch to "Patient Login" above to sign in as a Patient.'
+        );
+        return;
+      }
+
       if (role === 'doctor') {
         setActivePage('doctor-portal');
       } else if (role === 'lab_staff') {
@@ -321,85 +354,105 @@ const Login = ({ setActivePage }) => {
               </p>
             </div>
 
+            {/* Primary Top Login Mode Switcher: Patient Login vs Other Login */}
+            <div className="mb-5">
+              <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => switchCategory('patient')}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all ${
+                    loginCategory === 'patient'
+                      ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <User className="w-4 h-4" />
+                  <span>{isBn ? 'রোগী লগইন' : 'Patient Login'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => switchCategory('other')}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all ${
+                    loginCategory === 'other'
+                      ? 'bg-slate-900 dark:bg-purple-700 text-white shadow-md'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>{isBn ? 'অন্যান্য লগইন (স্টাফ ও অ্যাডমিন)' : 'Other Login (Staff & Admin)'}</span>
+                </button>
+              </div>
+            </div>
+
             {/* 1-Click Role Switcher Segmented Tabs */}
             <div className="mb-6">
-              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider flex items-center justify-between">
-                <span>{isBn ? 'রোল নির্বাচন করুন (১-ক্লিকে অটোফিল):' : 'Select Portal Role (1-Click Fill):'}</span>
-                <span className="text-[10px] text-teal-600 dark:text-teal-400 font-semibold">{isBn ? 'সরাসরি টেস্ট করুন' : 'Instant Demo Test'}</span>
-              </div>
+              {loginCategory === 'other' && (
+                <>
+                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider flex items-center justify-between">
+                    <span>{isBn ? 'স্টাফ / অ্যাডমিন রোল নির্বাচন করুন:' : 'Select Staff / Admin Role:'}</span>
+                    <span className="text-[10px] text-teal-600 dark:text-teal-400 font-semibold">{isBn ? 'সরাসরি টেস্ট করুন' : 'Instant Demo Test'}</span>
+                  </div>
 
-              <div className="grid grid-cols-5 gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                
-                {/* 1. Patient */}
-                <button
-                  type="button"
-                  onClick={() => selectRole('patient')}
-                  className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
-                    activeRole === 'patient'
-                      ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-md border border-teal-500/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <User className="w-4 h-4 mb-1" />
-                  <span className="text-[11px] font-bold leading-none">{isBn ? 'রোগী' : 'Patient'}</span>
-                </button>
+                  <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    {/* Doctor */}
+                    <button
+                      type="button"
+                      onClick={() => selectRole('doctor')}
+                      className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
+                        activeRole === 'doctor'
+                          ? 'bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-md border border-purple-500/30'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <Stethoscope className="w-4 h-4 mb-1" />
+                      <span className="text-[11px] font-bold leading-none">{isBn ? 'ডাক্তার' : 'Doctor'}</span>
+                    </button>
 
-                {/* 2. Doctor */}
-                <button
-                  type="button"
-                  onClick={() => selectRole('doctor')}
-                  className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
-                    activeRole === 'doctor'
-                      ? 'bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-md border border-purple-500/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <Stethoscope className="w-4 h-4 mb-1" />
-                  <span className="text-[11px] font-bold leading-none">{isBn ? 'ডাক্তার' : 'Doctor'}</span>
-                </button>
+                    {/* Lab */}
+                    <button
+                      type="button"
+                      onClick={() => selectRole('lab')}
+                      className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
+                        activeRole === 'lab'
+                          ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-md border border-sky-500/30'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <FlaskConical className="w-4 h-4 mb-1" />
+                      <span className="text-[11px] font-bold leading-none">{isBn ? 'ল্যাব' : 'Lab'}</span>
+                    </button>
 
-                {/* 3. Lab */}
-                <button
-                  type="button"
-                  onClick={() => selectRole('lab')}
-                  className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
-                    activeRole === 'lab'
-                      ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-md border border-sky-500/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <FlaskConical className="w-4 h-4 mb-1" />
-                  <span className="text-[11px] font-bold leading-none">{isBn ? 'ল্যাব' : 'Lab'}</span>
-                </button>
+                    {/* Accounts */}
+                    <button
+                      type="button"
+                      onClick={() => selectRole('accounts')}
+                      className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
+                        activeRole === 'accounts'
+                          ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-md border border-emerald-500/30'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <Landmark className="w-4 h-4 mb-1" />
+                      <span className="text-[11px] font-bold leading-none">{isBn ? 'বিলিং' : 'Billing'}</span>
+                    </button>
 
-                {/* 4. Accounts */}
-                <button
-                  type="button"
-                  onClick={() => selectRole('accounts')}
-                  className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
-                    activeRole === 'accounts'
-                      ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-md border border-emerald-500/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <Landmark className="w-4 h-4 mb-1" />
-                  <span className="text-[11px] font-bold leading-none">{isBn ? 'বিলিং' : 'Billing'}</span>
-                </button>
-
-                {/* 5. Admin */}
-                <button
-                  type="button"
-                  onClick={() => selectRole('admin')}
-                  className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
-                    activeRole === 'admin'
-                      ? 'bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 shadow-md border border-rose-500/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <ShieldCheck className="w-4 h-4 mb-1" />
-                  <span className="text-[11px] font-bold leading-none">{isBn ? 'অ্যাডমিন' : 'Admin'}</span>
-                </button>
-              </div>
+                    {/* Admin */}
+                    <button
+                      type="button"
+                      onClick={() => selectRole('admin')}
+                      className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl text-center transition-all ${
+                        activeRole === 'admin'
+                          ? 'bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 shadow-md border border-rose-500/30'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <ShieldCheck className="w-4 h-4 mb-1" />
+                      <span className="text-[11px] font-bold leading-none">{isBn ? 'অ্যাডমিন' : 'Admin'}</span>
+                    </button>
+                  </div>
+                </>
+              )}
 
               {/* Active Role Quick Context Card */}
               <div className="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
