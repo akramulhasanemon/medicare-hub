@@ -840,7 +840,6 @@ const DoctorPortal = ({ setActivePage }) => {
                   <h2 className="text-xl font-black text-purple-900">{viewingPrescription.doctor_name}</h2>
                   <p className="text-xs font-bold text-cyan-700">{viewingPrescription.doctor_specialty}</p>
                   <p className="text-[11px] text-slate-500">MediCare Hub Hospital • Chamber 304</p>
-                  <span className="text-[10px] font-mono font-bold text-purple-700 block mt-0.5">Doctor ID: {viewingPrescription.doctor_code}</span>
                 </div>
                 <div className="text-right">
                   <div className="text-xl font-black tracking-tight text-slate-900">Medi<span className="text-cyan-600">Care</span></div>

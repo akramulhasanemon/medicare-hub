@@ -1323,11 +1323,6 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                   <p className="text-purple-700 font-bold text-xs">{viewingPatientPrescription.doctor_specialty}</p>
                   <span className="text-[11px] text-slate-500">Chamber: Room 304, 3rd Floor • BMDC Reg # 48921</span>
                 </div>
-                <div className="text-left sm:text-right">
-                  <span className="font-mono font-bold text-xs bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded">
-                    Doctor ID: {viewingPatientPrescription.doctor_code || 'D101'}
-                  </span>
-                </div>
               </div>
 
               {/* Patient Meta Box */}
