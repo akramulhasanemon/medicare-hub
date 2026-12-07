@@ -86,7 +86,6 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
   // Helper to verify if a test is completed and officially submitted by the lab
   const isReportCompletedAndSubmitted = (b) => {
     if (!b) return false;
-    if (b.status === 'Completed') return true;
     return (labReports || []).some(r => 
       (r.booking_id && String(r.booking_id) === String(b.id)) ||
       (b.test_number && r.test_number && String(r.test_number) === String(b.test_number)) ||
@@ -95,7 +94,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
     );
   };
 
-  // Strict Patient Data Privacy Filter: A patient ONLY sees their own records matching their Patient ID or verified phone
+  // Strict Patient Data Privacy Filter: A patient ONLY sees their own records matching their Patient ID
   const displayLabBookings = (labBookings || []).filter(b => {
     if (!b) return false;
     // Exclude accidental consultation fees from lab tests list
@@ -110,15 +109,16 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
 
     // STRICT MATCH ON PATIENT ID ONLY: Ensures patients only see their own records
     if (uPatientId && bPatientId) {
-      return uPatientId === bPatientId;
+      const cleanU = uPatientId.replace(/^P0*/i, '');
+      const cleanB = bPatientId.replace(/^P0*/i, '');
+      return uPatientId === bPatientId || (cleanU && cleanB && cleanU === cleanB);
     }
 
     return false;
   });
 
-  // Separate completed/submitted reports from in-process tests
+  // STRICT REQUIREMENT: Only completed and lab-submitted reports are visible to the patient
   const completedLabBookings = displayLabBookings.filter(b => isReportCompletedAndSubmitted(b));
-  const inProgressLabBookings = displayLabBookings.filter(b => !isReportCompletedAndSubmitted(b));
 
   // Helper to generate full report object with validated parameters
   const getReportForBooking = (b) => {
@@ -748,35 +748,12 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                 </p>
               </div>
 
-              {/* Status Summary & Filter Tabs */}
+              {/* Status Summary */}
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setLabViewFilter('completed')}
-                  className={`px-3.5 py-1.5 rounded-xl font-bold font-mono transition-all flex items-center gap-1.5 border ${
-                    labViewFilter === 'completed'
-                      ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-                      : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                  }`}
-                >
+                <div className="px-3.5 py-1.5 rounded-xl font-bold font-mono bg-emerald-700 text-white border border-emerald-700 shadow-sm flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Verified & Released Reports ({completedLabBookings.length})</span>
-                </button>
-
-                {inProgressLabBookings.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setLabViewFilter('in-progress')}
-                    className={`px-3.5 py-1.5 rounded-xl font-bold font-mono transition-all flex items-center gap-1.5 border ${
-                      labViewFilter === 'in-progress'
-                        ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                        : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                    }`}
-                  >
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>In-Process / Awaiting Lab ({inProgressLabBookings.length})</span>
-                  </button>
-                )}
+                </div>
               </div>
             </div>
 
@@ -807,27 +784,20 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
               )}
             </div>
 
-            {/* Display list based on active filter (Default: Completed & Submitted Reports ONLY) */}
-            {(labViewFilter === 'completed' ? completedLabBookings : inProgressLabBookings).length === 0 ? (
+            {/* Display list: Completed & Submitted Reports ONLY */}
+            {completedLabBookings.length === 0 ? (
               <div className="text-center py-16 bg-slate-50 rounded-2xl border border-dashed border-slate-200 p-6 space-y-3">
                 <FlaskConical className="w-12 h-12 text-slate-300 mx-auto" />
                 <h4 className="font-bold text-slate-700 text-sm">
-                  {labViewFilter === 'completed' 
-                    ? 'কোনো সম্পন্ন বা প্রকাশিত রিপোর্ট নেই'
-                    : 'বর্তমানে কোনো টেস্ট প্রক্রিয়াধীন নেই'}
+                  কোনো সম্পন্ন বা প্রকাশিত রিপোর্ট নেই
                 </h4>
                 <p className="text-xs text-slate-500 max-w-md mx-auto">
-                  রোগী আইডি: <strong className="text-blue-700 font-mono">{user?.patient_id || 'N/A'}</strong> ({user?.name}) এর জন্য ল্যাব থেকে যে টেস্টগুলোর রেজাল্ট সাবমিট ও ভেরিফাই করা হবে, শুধুমাত্র সেই সম্পন্ন রিপোর্টগুলোই এখানে দেখতে পাবেন।
-                  {labViewFilter === 'completed' && inProgressLabBookings.length > 0 && (
-                    <span className="block mt-2 font-bold text-amber-700">
-                      আপনার {inProgressLabBookings.length}টি টেস্ট বর্তমানে ল্যাবে প্রক্রিয়াধীন রয়েছে। ল্যাব টেকনোলজিস্ট ভেরিফাই করার সাথে সাথেই এখানে অফিসিয়াল রিপোর্ট দেখতে পাবেন।
-                    </span>
-                  )}
+                  রোগী আইডি: <strong className="text-blue-700 font-mono">{user?.patient_id || 'N/A'}</strong> ({user?.name}) এর জন্য ল্যাব থেকে যে টেস্টগুলোর রেজাল্ট প্রস্তুত ও ভেরিফাই করা হবে, শুধুমাত্র সেই সম্পন্ন রিপোর্টগুলোই এখানে দেখতে পাবেন।
                 </p>
               </div>
             ) : (
               <div className="space-y-5">
-                {(labViewFilter === 'completed' ? completedLabBookings : inProgressLabBookings).map((b) => {
+                {completedLabBookings.map((b) => {
                   const isCompleted = isReportCompletedAndSubmitted(b);
                   const isConfirmed = b.status === 'Confirmed';
                   const isPending = b.status === 'Pending' || (!isCompleted && !isConfirmed);

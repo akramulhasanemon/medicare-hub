@@ -808,117 +808,95 @@ const AdminDashboard = ({ setActivePage }) => {
           </div>
         </div>
 
-        {/* Tab Selection Bar matching user screenshot */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200">
-          <button
-            onClick={() => setActiveTab('appointments')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'appointments'
-              ? 'bg-slate-900 text-white shadow-md'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <Calendar className="w-4 h-4" />
-            Appointments ({appointments.length})
-          </button>
+        {/* Sidebar + Main Content Layout */}
+        <div className="flex flex-col lg:flex-row items-start gap-6">
+          {/* Left Navigation Sidebar */}
+          <aside className="w-full lg:w-64 xl:w-72 shrink-0 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 lg:sticky lg:top-24 space-y-4">
+            <div>
+              <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Clinical & Operations
+              </p>
+              <nav className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+                {[
+                  { id: 'appointments', label: 'Appointments', count: appointments.length, icon: Calendar, activeClass: 'bg-slate-900 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-slate-100 text-slate-600' },
+                  { id: 'patients', label: 'Patients', count: patientsList.length, icon: Users, activeClass: 'bg-cyan-700 text-white shadow-md shadow-cyan-700/20', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-cyan-50 text-cyan-700' },
+                  { id: 'pharmacy', label: 'Pharmacy Orders', count: pharmacyOrders.length, icon: Pill, activeClass: 'bg-emerald-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
+                  { id: 'lab', label: 'Lab Tests', count: labBookings.length, icon: FlaskConical, activeClass: 'bg-blue-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-blue-50 text-blue-700' },
+                  { id: 'ambulance', label: 'Ambulance SOS', count: ambulanceRequests.length, icon: Siren, activeClass: 'bg-rose-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-rose-50 text-rose-700' },
+                  { id: 'doctors', label: 'Doctors Roster', count: doctors.length, icon: Stethoscope, activeClass: 'bg-purple-800 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-purple-50 text-purple-700' },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all text-left ${
+                        isActive ? item.activeClass : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 truncate">
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                        isActive ? item.badgeActive : item.badgeInactive
+                      }`}>
+                        {item.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
 
-          <button
-            onClick={() => setActiveTab('patients')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'patients'
-              ? 'bg-cyan-700 text-white shadow-md shadow-cyan-700/20'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <Users className="w-4 h-4 text-cyan-600" />
-            Patients ({patientsList.length})
-          </button>
+            <div className="pt-3 border-t border-slate-100">
+              <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Staff & Finance
+              </p>
+              <nav className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+                {[
+                  { id: 'lab_employees', label: 'Lab Employees', count: labEmployees.length, icon: FlaskConical, activeClass: 'bg-cyan-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-cyan-50 text-cyan-700' },
+                  { id: 'accounts_section', label: 'Accounts & Billing', count: allInvoices.length, icon: DollarSign, activeClass: 'bg-emerald-800 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
+                  { id: 'account_employees', label: 'Account Employees', count: accountsStaff.length, icon: Landmark, activeClass: 'bg-emerald-700 text-white shadow-md', badgeActive: 'bg-white/20 text-white', badgeInactive: 'bg-emerald-50 text-emerald-700' },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all text-left ${
+                        isActive ? item.activeClass : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 truncate">
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                        isActive ? item.badgeActive : item.badgeInactive
+                      }`}>
+                        {item.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </aside>
 
-          <button
-            onClick={() => setActiveTab('pharmacy')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'pharmacy'
-              ? 'bg-emerald-700 text-white shadow-md'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <Pill className="w-4 h-4" />
-            Pharmacy Orders ({pharmacyOrders.length})
-          </button>
-
-          <button
-            onClick={() => setActiveTab('lab')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'lab'
-              ? 'bg-blue-700 text-white shadow-md'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <FlaskConical className="w-4 h-4" />
-            Lab Tests ({labBookings.length})
-          </button>
-
-          <button
-            onClick={() => setActiveTab('ambulance')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'ambulance'
-              ? 'bg-rose-700 text-white shadow-md'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <Siren className="w-4 h-4" />
-            Ambulance Dispatches ({ambulanceRequests.length})
-          </button>
-
-          <button
-            onClick={() => setActiveTab('doctors')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'doctors'
-              ? 'bg-purple-800 text-white shadow-md'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <Stethoscope className="w-4 h-4" />
-            Doctors Roster ({doctors.length})
-          </button>
-
-          {/* New Tab 1: Lab Employees */}
-          <button
-            onClick={() => setActiveTab('lab_employees')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'lab_employees'
-              ? 'bg-cyan-700 text-white shadow-md'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <FlaskConical className="w-4 h-4" />
-            Lab Employees ({labEmployees.length})
-          </button>
-
-          {/* Tab: Accounts Section (হিসাব ও রাজস্ব লেজার) */}
-          <button
-            onClick={() => setActiveTab('accounts_section')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'accounts_section'
-              ? 'bg-emerald-800 text-white shadow-md'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <DollarSign className="w-4 h-4 text-emerald-400" />
-            Accounts & Billing ({allInvoices.length} Vouchers)
-          </button>
-
-          {/* Tab: Account Employees (অ্যাকাউন্ট কর্মকর্তা তালিকা ও যোগ) */}
-          <button
-            onClick={() => setActiveTab('account_employees')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === 'account_employees'
-              ? 'bg-emerald-700 text-white shadow-md'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <Landmark className="w-4 h-4 text-emerald-300" />
-            Account Employees ({accountsStaff.length})
-          </button>
-        </div>
+          {/* Main Tab Content Area */}
+          <div className="flex-1 min-w-0 w-full space-y-6">
 
         {/* TAB 1: Appointments Management */}
         {activeTab === 'appointments' && (
           <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden space-y-4">
 
-            {/* Filter and Search Bar */}
-            <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row justify-between gap-4">
+            {/* Filter, Search Bar & Add Appointment Action */}
+            <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
               <div className="relative flex-1 max-w-md">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -930,20 +908,30 @@ const AdminDashboard = ({ setActivePage }) => {
                 />
               </div>
 
-              {/* Status filter buttons */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                {['all', 'pending', 'confirmed', 'completed', 'cancelled'].map(status => (
-                  <button
-                    key={status}
-                    onClick={() => setFilterStatus(status)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize whitespace-nowrap transition-all ${filterStatus === status
-                      ? 'bg-cyan-600 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                  >
-                    {status}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setIsAddAppointmentModalOpen(true)}
+                  className="flex items-center gap-1.5 bg-cyan-700 hover:bg-cyan-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm transition-all shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Book Appointment
+                </button>
+
+                {/* Status filter buttons */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                  {['all', 'pending', 'confirmed', 'completed', 'cancelled'].map(status => (
+                    <button
+                      key={status}
+                      onClick={() => setFilterStatus(status)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize whitespace-nowrap transition-all ${filterStatus === status
+                        ? 'bg-cyan-600 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -1053,6 +1041,17 @@ const AdminDashboard = ({ setActivePage }) => {
                                 Cancel
                               </button>
                             )}
+                            <button
+                              onClick={() => {
+                                if (window.confirm(`Are you sure you want to delete appointment #${app.id}?`)) {
+                                  deleteAppointment(app.id);
+                                }
+                              }}
+                              className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg border border-rose-200 transition-colors"
+                              title="Delete Appointment"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -1071,131 +1070,316 @@ const AdminDashboard = ({ setActivePage }) => {
         )}
 
         {/* TAB 2: Pharmacy Orders */}
+        {/* TAB 2: Pharmacy Management (Orders & Medicines Catalog) */}
         {activeTab === 'pharmacy' && (
           <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden p-6 space-y-4">
-            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">Hospital E-Pharmacy Orders</h3>
-                <p className="text-xs text-slate-500">Live order fulfillment and prescription deliveries</p>
+                <h3 className="text-lg font-bold text-slate-900">Hospital E-Pharmacy & Medicine Inventory</h3>
+                <p className="text-xs text-slate-500">Manage patient medicine orders and hospital drug catalog (Full CRUD)</p>
               </div>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                Revenue: ৳ {totalPharmacySales.toLocaleString()}
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPharmacySubTab('orders')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    pharmacySubTab === 'orders'
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  Orders ({pharmacyOrders.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPharmacySubTab('inventory')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    pharmacySubTab === 'inventory'
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  Medicine Catalog ({medicines.length})
+                </button>
+                {pharmacySubTab === 'inventory' && (
+                  <button
+                    type="button"
+                    onClick={() => setIsAddMedicineModalOpen(true)}
+                    className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition-colors shadow-xs ml-2"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Medicine
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-slate-50 text-slate-500 font-bold uppercase border-b border-slate-200">
-                    <th className="py-3 px-4">Order ID & Customer</th>
-                    <th className="py-3 px-4">Delivery Address</th>
-                    <th className="py-3 px-4">Items Count</th>
-                    <th className="py-3 px-4">Total Amount</th>
-                    <th className="py-3 px-4 text-center">Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
-                  {pharmacyOrders.map(order => (
-                    <tr key={order.id} className="hover:bg-slate-50/80">
-                      <td className="py-3 px-4">
-                        <span className="font-bold text-slate-900 block font-mono">{order.id}</span>
-                        <span className="text-slate-600">{order.customer_name}</span>
-                        <span className="text-slate-400 block text-[11px]">{order.customer_phone}</span>
-                      </td>
-                      <td className="py-3 px-4 max-w-xs truncate">{order.delivery_address}</td>
-                      <td className="py-3 px-4 font-semibold">{order.items ? order.items.length : 1} items</td>
-                      <td className="py-3 px-4 font-bold text-emerald-700">৳ {order.total_amount || order.totalAmount}</td>
-                      <td className="py-3 px-4 text-center">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${order.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' :
-                          order.status === 'Cancelled' ? 'bg-rose-100 text-rose-800' :
-                            'bg-amber-100 text-amber-800'
-                          }`}>
-                          {order.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <select
-                          value={order.status}
-                          onChange={(e) => updatePharmacyOrderStatus(order.id, e.target.value)}
-                          className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold"
-                        >
-                          <option value="Processing">Processing</option>
-                          <option value="Dispatched">Dispatched</option>
-                          <option value="Delivered">Delivered</option>
-                          <option value="Cancelled">Cancelled</option>
-                        </select>
-                      </td>
+            {pharmacySubTab === 'orders' ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-500 font-bold uppercase border-b border-slate-200">
+                      <th className="py-3 px-4">Order ID & Customer</th>
+                      <th className="py-3 px-4">Delivery Address</th>
+                      <th className="py-3 px-4">Items Count</th>
+                      <th className="py-3 px-4">Total Amount</th>
+                      <th className="py-3 px-4 text-center">Status</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                    {pharmacyOrders.map(order => (
+                      <tr key={order.id} className="hover:bg-slate-50/80">
+                        <td className="py-3 px-4">
+                          <span className="font-bold text-slate-900 block font-mono">{order.id}</span>
+                          <span className="text-slate-600">{order.customer_name}</span>
+                          <span className="text-slate-400 block text-[11px]">{order.customer_phone}</span>
+                        </td>
+                        <td className="py-3 px-4 max-w-xs truncate">{order.delivery_address}</td>
+                        <td className="py-3 px-4 font-semibold">{order.items ? order.items.length : 1} items</td>
+                        <td className="py-3 px-4 font-bold text-emerald-700">৳ {order.total_amount || order.totalAmount}</td>
+                        <td className="py-3 px-4 text-center">
+                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${order.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' :
+                            order.status === 'Cancelled' ? 'bg-rose-100 text-rose-800' :
+                              'bg-amber-100 text-amber-800'
+                            }`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <select
+                            value={order.status}
+                            onChange={(e) => updatePharmacyOrderStatus(order.id, e.target.value)}
+                            className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold mr-2"
+                          >
+                            <option value="Processing">Processing</option>
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </select>
+                          {deletePharmacyOrder && (
+                            <button
+                              onClick={() => {
+                                if (window.confirm(`Delete order #${order.id}?`)) {
+                                  deletePharmacyOrder(order.id);
+                                }
+                              }}
+                              className="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50"
+                              title="Delete Order"
+                            >
+                              <Trash2 className="w-3.5 h-3.5 inline" />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-500 font-bold uppercase border-b border-slate-200">
+                      <th className="py-3 px-4">Medicine Name</th>
+                      <th className="py-3 px-4">Category & Form</th>
+                      <th className="py-3 px-4">Manufacturer</th>
+                      <th className="py-3 px-4">Unit Price</th>
+                      <th className="py-3 px-4 text-center">Rx Required</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                    {medicines.map(med => (
+                      <tr key={med.id} className="hover:bg-slate-50/80">
+                        <td className="py-3 px-4 font-bold text-slate-900">{med.name}</td>
+                        <td className="py-3 px-4">
+                          <span className="text-cyan-700 font-medium block">{med.category}</span>
+                          <span className="text-slate-400 text-[11px]">{med.form}</span>
+                        </td>
+                        <td className="py-3 px-4 text-slate-600">{med.manufacturer}</td>
+                        <td className="py-3 px-4 font-bold text-emerald-700">৳ {med.price}</td>
+                        <td className="py-3 px-4 text-center">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            med.prescriptionRequired ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+                          }`}>
+                            {med.prescriptionRequired ? 'Yes (Rx)' : 'No (OTC)'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingMedicine({ ...med });
+                              setIsEditMedicineModalOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold rounded-lg border border-cyan-200 text-xs mr-1.5"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm(`Delete medicine ${med.name}?`)) {
+                                deleteMedicine(med.id);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg border border-rose-200 text-xs"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 
-        {/* TAB 3: Lab Tests */}
+        {/* TAB 3: Diagnostic Lab Management (Bookings & Test Packages) */}
         {activeTab === 'lab' && (
           <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden p-6 space-y-4">
-            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">Lab Diagnostic & Pathology Requests</h3>
-                <p className="text-xs text-slate-500">Home sample collection and hospital walk-in tests</p>
+                <h3 className="text-lg font-bold text-slate-900">Lab Diagnostic & Pathology Management</h3>
+                <p className="text-xs text-slate-500">Manage patient test requisitions and diagnostic package catalog (Full CRUD)</p>
               </div>
-              <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-                Lab Revenue: ৳ {totalLabRevenue.toLocaleString()}
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLabSubTab('bookings')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    labSubTab === 'bookings'
+                      ? 'bg-blue-700 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  Bookings ({labBookings.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLabSubTab('packages')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    labSubTab === 'packages'
+                      ? 'bg-blue-700 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  Test Packages ({labTests.length})
+                </button>
+                {labSubTab === 'packages' && (
+                  <button
+                    type="button"
+                    onClick={() => setIsAddLabTestModalOpen(true)}
+                    className="flex items-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition-colors shadow-xs ml-2"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Lab Test
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-slate-50 text-slate-500 font-bold uppercase border-b border-slate-200">
-                    <th className="py-3 px-4">ID & Patient</th>
-                    <th className="py-3 px-4">Test Package</th>
-                    <th className="py-3 px-4">Booking Date</th>
-                    <th className="py-3 px-4">Price</th>
-                    <th className="py-3 px-4 text-center">Status</th>
-                    <th className="py-3 px-4 text-right">Status Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
-                  {labBookings.map(b => (
-                    <tr key={b.id} className="hover:bg-slate-50/80">
-                      <td className="py-3 px-4">
-                        <span className="font-bold text-slate-900 block font-mono">{b.id}</span>
-                        <span className="text-slate-700">{b.patient_name}</span>
-                        <span className="text-slate-400 block text-[11px]">{b.patient_phone}</span>
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-blue-700">{b.package_name}</td>
-                      <td className="py-3 px-4">{b.booking_date}</td>
-                      <td className="py-3 px-4 font-bold text-slate-900">৳ {b.price}</td>
-                      <td className="py-3 px-4 text-center">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${b.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
-                          b.status === 'Confirmed' ? 'bg-blue-100 text-blue-800' :
-                            b.status === 'Cancelled' ? 'bg-rose-100 text-rose-800' :
-                              'bg-amber-100 text-amber-800'
-                          }`}>
-                          {b.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <select
-                          value={b.status}
-                          onChange={(e) => updateLabBookingStatus(b.id, e.target.value)}
-                          className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold"
-                        >
-                          <option value="Pending">Pending</option>
-                          <option value="Confirmed">Confirmed</option>
-                          <option value="Completed">Completed</option>
-                          <option value="Cancelled">Cancelled</option>
-                        </select>
-                      </td>
+            {labSubTab === 'bookings' ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-500 font-bold uppercase border-b border-slate-200">
+                      <th className="py-3 px-4">ID & Patient</th>
+                      <th className="py-3 px-4">Test Package</th>
+                      <th className="py-3 px-4">Booking Date</th>
+                      <th className="py-3 px-4">Price</th>
+                      <th className="py-3 px-4 text-center">Status</th>
+                      <th className="py-3 px-4 text-right">Status Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                    {labBookings.map(b => (
+                      <tr key={b.id} className="hover:bg-slate-50/80">
+                        <td className="py-3 px-4">
+                          <span className="font-bold text-slate-900 block font-mono">{b.id}</span>
+                          <span className="text-slate-700">{b.patient_name}</span>
+                          <span className="text-slate-400 block text-[11px]">{b.patient_phone}</span>
+                        </td>
+                        <td className="py-3 px-4 font-semibold text-blue-700">{b.package_name}</td>
+                        <td className="py-3 px-4">{b.booking_date}</td>
+                        <td className="py-3 px-4 font-bold text-slate-900">৳ {b.price}</td>
+                        <td className="py-3 px-4 text-center">
+                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${b.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
+                            b.status === 'Confirmed' ? 'bg-blue-100 text-blue-800' :
+                              b.status === 'Cancelled' ? 'bg-rose-100 text-rose-800' :
+                                'bg-amber-100 text-amber-800'
+                            }`}>
+                            {b.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <select
+                            value={b.status}
+                            onChange={(e) => updateLabBookingStatus(b.id, e.target.value)}
+                            className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold"
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-500 font-bold uppercase border-b border-slate-200">
+                      <th className="py-3 px-4">Test Package Title</th>
+                      <th className="py-3 px-4">Category</th>
+                      <th className="py-3 px-4">Fasting Requirement</th>
+                      <th className="py-3 px-4">Delivery Time</th>
+                      <th className="py-3 px-4">Price</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                    {labTests.map(test => (
+                      <tr key={test.id} className="hover:bg-slate-50/80">
+                        <td className="py-3 px-4 font-bold text-slate-900">{test.title}</td>
+                        <td className="py-3 px-4 font-medium text-blue-700">{test.category}</td>
+                        <td className="py-3 px-4 text-slate-600">{test.fastingRequired || 'None'}</td>
+                        <td className="py-3 px-4 font-mono text-slate-600">{test.reportDeliveryTime || 'Same Day'}</td>
+                        <td className="py-3 px-4 font-bold text-slate-900">৳ {test.price}</td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingLabTest({ ...test });
+                              setIsEditLabTestModalOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-lg border border-blue-200 text-xs mr-1.5"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm(`Delete test package ${test.title}?`)) {
+                                deleteLabTest(test.id);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg border border-rose-200 text-xs"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 
@@ -1296,6 +1480,29 @@ const AdminDashboard = ({ setActivePage }) => {
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => {
+                            setEditingDoctor({ ...doc });
+                            setIsEditDoctorModalOpen(true);
+                          }}
+                          title="Edit Doctor"
+                          className="text-slate-400 hover:text-purple-600 p-1 rounded-lg hover:bg-purple-50 transition-colors"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (window.confirm(`Are you sure you want to delete doctor ${doc.name}?`)) {
+                              deleteDoctor(doc.id);
+                            }
+                          }}
+                          title="Delete Doctor"
+                          className="text-slate-400 hover:text-rose-600 p-1 rounded-lg hover:bg-rose-50 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                     <h4 className="font-bold text-slate-900 text-sm truncate">{doc.name}</h4>
                     <span className="text-xs text-cyan-600 font-semibold block">{doc.specialty}</span>
@@ -1375,7 +1582,17 @@ const AdminDashboard = ({ setActivePage }) => {
                             Active
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <button
+                            onClick={() => {
+                              setEditingLabStaff({ ...emp });
+                              setIsEditLabModalOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold rounded-xl border border-cyan-200 transition-colors text-xs mr-1.5"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
                           <button
                             onClick={() => {
                               if (window.confirm(`Are you sure you want to remove Lab Employee ${emp.name} (${emp.employee_code})?`)) {
@@ -1732,7 +1949,17 @@ const AdminDashboard = ({ setActivePage }) => {
                             Active
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <button
+                            onClick={() => {
+                              setEditingAccountsStaff({ ...staff });
+                              setIsEditAccountsModalOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold rounded-xl border border-emerald-200 transition-colors text-xs mr-1.5"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
                           <button
                             onClick={() => {
                               if (window.confirm(`Are you sure you want to remove Account Officer ${staff.name} (${staff.account_code})?`)) {
@@ -1858,7 +2085,18 @@ const AdminDashboard = ({ setActivePage }) => {
                                           <td className="py-4 px-4 text-center font-mono text-[11px] text-slate-500">
                                             {pat.created_at || '2026-11-20'}
                                           </td>
-                                          <td className="py-4 px-4 text-right">
+                                          <td className="py-4 px-4 text-right whitespace-nowrap">
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setEditingPatient({ ...pat });
+                                                setIsEditPatientModalOpen(true);
+                                              }}
+                                              className="inline-flex items-center gap-1 text-cyan-700 hover:text-white hover:bg-cyan-700 px-3 py-1.5 rounded-xl border border-cyan-200 text-xs font-bold transition-all shadow-xs mr-1.5"
+                                            >
+                                              <Edit3 className="w-3.5 h-3.5" />
+                                              <span>Edit</span>
+                                            </button>
                                             <button
                                               type="button"
                                               onClick={() => handleDeletePatient(pat.patient_id)}
@@ -1877,12 +2115,15 @@ const AdminDashboard = ({ setActivePage }) => {
                             </div>
                           )}
 
+          </div>
+        </div>
+
                         </div>
 
                         {/* MODAL 1: Add Doctor Modal */}
                         {isAddDoctorModalOpen && (
                           <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                            <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-150">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
                               <div className="bg-gradient-to-r from-purple-700 to-indigo-700 p-6 text-white flex items-center justify-between">
                                 <div>
                                   <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
@@ -1892,6 +2133,7 @@ const AdminDashboard = ({ setActivePage }) => {
                                   <p className="text-xs text-purple-200">New doctor will be assigned ID {getNextDoctorCode()}</p>
                                 </div>
                                 <button
+                                  type="button"
                                   onClick={() => setIsAddDoctorModalOpen(false)}
                                   className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
                                 >
@@ -1900,44 +2142,44 @@ const AdminDashboard = ({ setActivePage }) => {
                               </div>
 
                               <form onSubmit={handleAddDoctorSubmit} className="p-6 space-y-3.5 text-xs">
-                                <div className="bg-purple-50 border border-purple-200 p-3 rounded-2xl flex items-center gap-2 text-purple-900 font-medium">
-                                  <ShieldCheck className="w-4 h-4 text-purple-700 shrink-0" />
+                                <div className="bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 p-3 rounded-2xl flex items-center gap-2 text-purple-900 dark:text-purple-200 font-medium">
+                                  <ShieldCheck className="w-4 h-4 text-purple-700 dark:text-purple-400 shrink-0" />
                                   <span>
                                     <strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই ডাক্তারের আইডি (<strong>{getNextDoctorCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।
                                   </span>
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Doctor Full Name *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Doctor Full Name *</label>
                                   <input
                                     type="text"
                                     required
                                     placeholder="e.g. Dr. Sabrina Zaman"
                                     value={doctorForm.name}
                                     onChange={(e) => setDoctorForm({ ...doctorForm, name: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
                                   />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Specialty / Title *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Specialty / Title *</label>
                                     <input
                                       type="text"
                                       required
                                       placeholder="e.g. Gynecologist"
                                       value={doctorForm.specialty}
                                       onChange={(e) => setDoctorForm({ ...doctorForm, specialty: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Department</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Department</label>
                                     <select
                                       value={doctorForm.department_id}
                                       onChange={(e) => setDoctorForm({ ...doctorForm, department_id: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     >
                                       {departments.map(d => (
                                         <option key={d.id} value={d.id}>{d.name}</option>
@@ -1948,72 +2190,72 @@ const AdminDashboard = ({ setActivePage }) => {
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Phone Number (মোবাইল নম্বর) *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number (মোবাইল নম্বর) *</label>
                                     <input
                                       type="tel"
                                       required
                                       placeholder="017xxxxxxxx"
                                       value={doctorForm.phone}
                                       onChange={(e) => setDoctorForm({ ...doctorForm, phone: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Doctor Email</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Doctor Email</label>
                                     <input
                                       type="email"
                                       placeholder="doctor@medicare.com"
                                       value={doctorForm.email}
                                       onChange={(e) => setDoctorForm({ ...doctorForm, email: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     />
                                   </div>
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
                                   <input
                                     type="text"
                                     required
                                     placeholder="e.g. House 24, Road 7, Banani, Dhaka"
                                     value={doctorForm.address}
                                     onChange={(e) => setDoctorForm({ ...doctorForm, address: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
                                   />
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Degrees & Qualifications *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Degrees & Qualifications *</label>
                                   <input
                                     type="text"
                                     required
                                     placeholder="e.g. MBBS, FCPS (Obs & Gynae)"
                                     value={doctorForm.qualification}
                                     onChange={(e) => setDoctorForm({ ...doctorForm, qualification: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
                                   />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Login Password *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Login Password *</label>
                                     <input
                                       type="text"
                                       required
                                       value={doctorForm.password}
                                       onChange={(e) => setDoctorForm({ ...doctorForm, password: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white font-mono"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Consultation Fee (৳)</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Consultation Fee (৳)</label>
                                     <input
                                       type="number"
                                       value={doctorForm.consultation_fee}
                                       onChange={(e) => setDoctorForm({ ...doctorForm, consultation_fee: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     />
                                   </div>
                                 </div>
@@ -2028,7 +2270,7 @@ const AdminDashboard = ({ setActivePage }) => {
                                   <button
                                     type="button"
                                     onClick={() => setIsAddDoctorModalOpen(false)}
-                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
                                   >
                                     Cancel
                                   </button>
@@ -2041,7 +2283,7 @@ const AdminDashboard = ({ setActivePage }) => {
                         {/* MODAL 2: Add Lab Employee Modal */}
                         {isAddLabModalOpen && (
                           <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                            <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-150">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
                               <div className="bg-gradient-to-r from-cyan-700 to-blue-700 p-6 text-white flex items-center justify-between">
                                 <div>
                                   <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
@@ -2051,6 +2293,7 @@ const AdminDashboard = ({ setActivePage }) => {
                                   <p className="text-xs text-cyan-200">Will be assigned ID {getNextLabCode()} for login</p>
                                 </div>
                                 <button
+                                  type="button"
                                   onClick={() => setIsAddLabModalOpen(false)}
                                   className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
                                 >
@@ -2059,92 +2302,92 @@ const AdminDashboard = ({ setActivePage }) => {
                               </div>
 
                               <form onSubmit={handleAddLabSubmit} className="p-6 space-y-3.5 text-xs">
-                                <div className="bg-cyan-50 border border-cyan-200 p-3 rounded-2xl flex items-center gap-2 text-cyan-900 font-medium">
-                                  <ShieldCheck className="w-4 h-4 text-cyan-700 shrink-0" />
+                                <div className="bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 p-3 rounded-2xl flex items-center gap-2 text-cyan-900 dark:text-cyan-200 font-medium">
+                                  <ShieldCheck className="w-4 h-4 text-cyan-700 dark:text-cyan-400 shrink-0" />
                                   <span>
                                     <strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই ল্যাব কর্মীর আইডি (<strong>{getNextLabCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।
                                   </span>
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Employee Full Name *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Employee Full Name *</label>
                                   <input
                                     type="text"
                                     required
                                     placeholder="e.g. Md. Jahangir Alam"
                                     value={labForm.name}
                                     onChange={(e) => setLabForm({ ...labForm, name: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                   />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Email Address</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
                                     <input
                                       type="email"
                                       placeholder="name.lab@medicare.com"
                                       value={labForm.email}
                                       onChange={(e) => setLabForm({ ...labForm, email: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Phone Number (মোবাইল নম্বর) *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number (মোবাইল নম্বর) *</label>
                                     <input
                                       type="tel"
                                       required
                                       placeholder="017xxxxxxxx"
                                       value={labForm.phone}
                                       onChange={(e) => setLabForm({ ...labForm, phone: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                     />
                                   </div>
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
                                   <input
                                     type="text"
                                     required
                                     placeholder="e.g. House 12, Road 4, Mirpur 10, Dhaka"
                                     value={labForm.address}
                                     onChange={(e) => setLabForm({ ...labForm, address: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                   />
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Specialization / Role</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Specialization / Role</label>
                                   <input
                                     type="text"
                                     placeholder="e.g. Senior Hematologist & Lab Analyst"
                                     value={labForm.specialization}
                                     onChange={(e) => setLabForm({ ...labForm, specialization: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                   />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Department</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Department</label>
                                     <input
                                       type="text"
                                       value={labForm.department}
                                       onChange={(e) => setLabForm({ ...labForm, department: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Initial Password *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Initial Password *</label>
                                     <input
                                       type="text"
                                       required
                                       value={labForm.password}
                                       onChange={(e) => setLabForm({ ...labForm, password: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white font-mono"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                     />
                                   </div>
                                 </div>
@@ -2159,7 +2402,7 @@ const AdminDashboard = ({ setActivePage }) => {
                                   <button
                                     type="button"
                                     onClick={() => setIsAddLabModalOpen(false)}
-                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
                                   >
                                     Cancel
                                   </button>
@@ -2172,7 +2415,7 @@ const AdminDashboard = ({ setActivePage }) => {
                         {/* MODAL 3: Add Accounts Staff Modal */}
                         {isAddAccountsModalOpen && (
                           <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                            <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-150">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
                               <div className="bg-gradient-to-r from-emerald-800 to-teal-800 p-6 text-white flex items-center justify-between">
                                 <div>
                                   <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
@@ -2182,6 +2425,7 @@ const AdminDashboard = ({ setActivePage }) => {
                                   <p className="text-xs text-emerald-200">Will be assigned ID {getNextAccountsCode()} for login</p>
                                 </div>
                                 <button
+                                  type="button"
                                   onClick={() => setIsAddAccountsModalOpen(false)}
                                   className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
                                 >
@@ -2190,92 +2434,92 @@ const AdminDashboard = ({ setActivePage }) => {
                               </div>
 
                               <form onSubmit={handleAddAccountsSubmit} className="p-6 space-y-3.5 text-xs">
-                                <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-2xl flex items-center gap-2 text-emerald-900 font-medium">
-                                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                                <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 rounded-2xl flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-medium">
+                                  <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                                   <span>
                                     <strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই হিসাব কর্মকর্তার আইডি (<strong>{getNextAccountsCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।
                                   </span>
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Officer Full Name *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Officer Full Name *</label>
                                   <input
                                     type="text"
                                     required
                                     placeholder="e.g. Mahbubul Haque"
                                     value={accountsForm.name}
                                     onChange={(e) => setAccountsForm({ ...accountsForm, name: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                   />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Email Address</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
                                     <input
                                       type="email"
                                       placeholder="name.accounts@medicare.com"
                                       value={accountsForm.email}
                                       onChange={(e) => setAccountsForm({ ...accountsForm, email: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Phone Number (মোবাইল নম্বর) *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number (মোবাইল নম্বর) *</label>
                                     <input
                                       type="tel"
                                       required
                                       placeholder="017xxxxxxxx"
                                       value={accountsForm.phone}
                                       onChange={(e) => setAccountsForm({ ...accountsForm, phone: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                     />
                                   </div>
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Present Address (বর্তমান ঠিকানা) *</label>
                                   <input
                                     type="text"
                                     required
                                     placeholder="e.g. Sector 7, Uttara, Dhaka"
                                     value={accountsForm.address}
                                     onChange={(e) => setAccountsForm({ ...accountsForm, address: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                   />
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Designation / Role Title</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Designation / Role Title</label>
                                   <input
                                     type="text"
                                     placeholder="e.g. Senior Billing Executive & Cashier"
                                     value={accountsForm.designation}
                                     onChange={(e) => setAccountsForm({ ...accountsForm, designation: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                   />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Assigned Section / Desk</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Assigned Section / Desk</label>
                                     <input
                                       type="text"
                                       value={accountsForm.section}
                                       onChange={(e) => setAccountsForm({ ...accountsForm, section: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Initial Password *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Initial Password *</label>
                                     <input
                                       type="text"
                                       required
                                       value={accountsForm.password}
                                       onChange={(e) => setAccountsForm({ ...accountsForm, password: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white font-mono"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                     />
                                   </div>
                                 </div>
@@ -2290,7 +2534,7 @@ const AdminDashboard = ({ setActivePage }) => {
                                   <button
                                     type="button"
                                     onClick={() => setIsAddAccountsModalOpen(false)}
-                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
                                   >
                                     Cancel
                                   </button>
@@ -2306,7 +2550,7 @@ const AdminDashboard = ({ setActivePage }) => {
                             onClick={(e) => { if (e.target === e.currentTarget) setIsAddPatientModalOpen(false); }}
                             className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
                           >
-                            <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
                               <div className="bg-gradient-to-r from-cyan-600 to-blue-600 p-6 text-white flex items-center justify-between">
                                 <div>
                                   <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
@@ -2325,67 +2569,67 @@ const AdminDashboard = ({ setActivePage }) => {
                               </div>
 
                               <form onSubmit={handleAddPatientSubmit} className="p-6 space-y-3.5 text-xs">
-                                <div className="bg-cyan-50 border border-cyan-200 p-3 rounded-2xl flex items-center gap-2 text-cyan-900 font-medium">
-                                  <ShieldCheck className="w-4 h-4 text-cyan-700 shrink-0" />
+                                <div className="bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 p-3 rounded-2xl flex items-center gap-2 text-cyan-900 dark:text-cyan-200 font-medium">
+                                  <ShieldCheck className="w-4 h-4 text-cyan-700 dark:text-cyan-400 shrink-0" />
                                   <span>
                                     <strong>স্থায়ী রোগী আইডি:</strong> নিবন্ধনের পর এই রোগীর সিস্টেম আইডি (<strong>{getNextPatientCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।
                                   </span>
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Patient Full Name *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Patient Full Name *</label>
                                   <input
                                     type="text"
                                     required
                                     placeholder="e.g. Akramul Hasan"
                                     value={patientForm.name}
                                     onChange={(e) => setPatientForm({ ...patientForm, name: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                   />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Email Address</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
                                     <input
                                       type="email"
                                       placeholder="patient@medicare.com"
                                       value={patientForm.email}
                                       onChange={(e) => setPatientForm({ ...patientForm, email: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                     />
                                   </div>
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Phone Number *</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number *</label>
                                     <input
                                       type="tel"
                                       required
                                       placeholder="017XXXXXXXX"
                                       value={patientForm.phone}
                                       onChange={(e) => setPatientForm({ ...patientForm, phone: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                     />
                                   </div>
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Residential Address</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Residential Address</label>
                                   <input
                                     type="text"
                                     placeholder="e.g. House 14, Road 5, Dhanmondi, Dhaka"
                                     value={patientForm.address}
                                     onChange={(e) => setPatientForm({ ...patientForm, address: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                   />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Blood Group</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Blood Group</label>
                                     <select
                                       value={patientForm.blood_group}
                                       onChange={(e) => setPatientForm({ ...patientForm, blood_group: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                     >
                                       {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(bg => (
                                         <option key={bg} value={bg}>{bg}</option>
@@ -2393,11 +2637,11 @@ const AdminDashboard = ({ setActivePage }) => {
                                     </select>
                                   </div>
                                   <div>
-                                    <label className="block font-bold text-slate-700 mb-1">Gender</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Gender</label>
                                     <select
                                       value={patientForm.gender}
                                       onChange={(e) => setPatientForm({ ...patientForm, gender: e.target.value })}
-                                      className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white"
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                     >
                                       <option value="Male">Male</option>
                                       <option value="Female">Female</option>
@@ -2407,13 +2651,13 @@ const AdminDashboard = ({ setActivePage }) => {
                                 </div>
 
                                 <div>
-                                  <label className="block font-bold text-slate-700 mb-1">Initial Password *</label>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Initial Password *</label>
                                   <input
                                     type="text"
                                     required
                                     value={patientForm.password}
                                     onChange={(e) => setPatientForm({ ...patientForm, password: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white font-mono"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                   />
                                 </div>
 
@@ -2427,7 +2671,7 @@ const AdminDashboard = ({ setActivePage }) => {
                                   <button
                                     type="button"
                                     onClick={() => setIsAddPatientModalOpen(false)}
-                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
                                   >
                                     Cancel
                                   </button>
@@ -2438,6 +2682,949 @@ const AdminDashboard = ({ setActivePage }) => {
                         )}
 
                         {/* MODAL 5: Admin View Official Money Receipt & Voucher */}
+                        {/* MODAL 6: Edit Doctor Modal */}
+                        {isEditDoctorModalOpen && editingDoctor && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-purple-700 to-indigo-700 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
+                                    Doctor ID: {editingDoctor.doctor_code || `D${editingDoctor.id}`}
+                                  </span>
+                                  <h3 className="text-lg font-bold mt-1">Edit Doctor Profile</h3>
+                                  <p className="text-xs text-purple-200">Update medical credentials and consultation details</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => { setIsEditDoctorModalOpen(false); setEditingDoctor(null); }}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleUpdateDoctorSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Doctor Full Name *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={editingDoctor.name || ''}
+                                    onChange={(e) => setEditingDoctor({ ...editingDoctor, name: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Specialty / Title *</label>
+                                    <input
+                                      type="text"
+                                      required
+                                      value={editingDoctor.specialty || ''}
+                                      onChange={(e) => setEditingDoctor({ ...editingDoctor, specialty: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Consultation Fee (৳)</label>
+                                    <input
+                                      type="number"
+                                      value={editingDoctor.consultation_fee || ''}
+                                      onChange={(e) => setEditingDoctor({ ...editingDoctor, consultation_fee: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number *</label>
+                                    <input
+                                      type="tel"
+                                      required
+                                      value={editingDoctor.phone || ''}
+                                      onChange={(e) => setEditingDoctor({ ...editingDoctor, phone: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Doctor Email</label>
+                                    <input
+                                      type="email"
+                                      value={editingDoctor.email || ''}
+                                      onChange={(e) => setEditingDoctor({ ...editingDoctor, email: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Degrees & Qualifications</label>
+                                  <input
+                                    type="text"
+                                    value={editingDoctor.qualification || ''}
+                                    onChange={(e) => setEditingDoctor({ ...editingDoctor, qualification: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Chamber Address</label>
+                                  <input
+                                    type="text"
+                                    value={editingDoctor.address || ''}
+                                    onChange={(e) => setEditingDoctor({ ...editingDoctor, address: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                  />
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-purple-700 hover:bg-purple-800 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Save Changes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setIsEditDoctorModalOpen(false); setEditingDoctor(null); }}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* MODAL 7: Edit Lab Employee Modal */}
+                        {isEditLabModalOpen && editingLabStaff && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-cyan-700 to-blue-700 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
+                                    Staff ID: {editingLabStaff.employee_code || `L${editingLabStaff.id}`}
+                                  </span>
+                                  <h3 className="text-lg font-bold mt-1">Edit Lab Employee</h3>
+                                  <p className="text-xs text-cyan-200">Update pathologist / technician credentials</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => { setIsEditLabModalOpen(false); setEditingLabStaff(null); }}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleUpdateLabSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Employee Full Name *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={editingLabStaff.name || ''}
+                                    onChange={(e) => setEditingLabStaff({ ...editingLabStaff, name: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Specialization / Role</label>
+                                    <input
+                                      type="text"
+                                      value={editingLabStaff.specialization || ''}
+                                      onChange={(e) => setEditingLabStaff({ ...editingLabStaff, specialization: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Department</label>
+                                    <input
+                                      type="text"
+                                      value={editingLabStaff.department || ''}
+                                      onChange={(e) => setEditingLabStaff({ ...editingLabStaff, department: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number *</label>
+                                    <input
+                                      type="tel"
+                                      required
+                                      value={editingLabStaff.phone || ''}
+                                      onChange={(e) => setEditingLabStaff({ ...editingLabStaff, phone: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
+                                    <input
+                                      type="email"
+                                      value={editingLabStaff.email || ''}
+                                      onChange={(e) => setEditingLabStaff({ ...editingLabStaff, email: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Address</label>
+                                  <input
+                                    type="text"
+                                    value={editingLabStaff.address || ''}
+                                    onChange={(e) => setEditingLabStaff({ ...editingLabStaff, address: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                  />
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-cyan-700 hover:bg-cyan-800 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Save Changes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setIsEditLabModalOpen(false); setEditingLabStaff(null); }}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* MODAL 8: Edit Accounts Staff Modal */}
+                        {isEditAccountsModalOpen && editingAccountsStaff && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-emerald-800 to-teal-800 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
+                                    Officer ID: {editingAccountsStaff.account_code || `A${editingAccountsStaff.id}`}
+                                  </span>
+                                  <h3 className="text-lg font-bold mt-1">Edit Accounts Officer</h3>
+                                  <p className="text-xs text-emerald-200">Update cashier & billing desk profile</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => { setIsEditAccountsModalOpen(false); setEditingAccountsStaff(null); }}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleUpdateAccountsSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Officer Full Name *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={editingAccountsStaff.name || ''}
+                                    onChange={(e) => setEditingAccountsStaff({ ...editingAccountsStaff, name: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Designation</label>
+                                    <input
+                                      type="text"
+                                      value={editingAccountsStaff.designation || ''}
+                                      onChange={(e) => setEditingAccountsStaff({ ...editingAccountsStaff, designation: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Assigned Section</label>
+                                    <input
+                                      type="text"
+                                      value={editingAccountsStaff.section || ''}
+                                      onChange={(e) => setEditingAccountsStaff({ ...editingAccountsStaff, section: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number *</label>
+                                    <input
+                                      type="tel"
+                                      required
+                                      value={editingAccountsStaff.phone || ''}
+                                      onChange={(e) => setEditingAccountsStaff({ ...editingAccountsStaff, phone: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
+                                    <input
+                                      type="email"
+                                      value={editingAccountsStaff.email || ''}
+                                      onChange={(e) => setEditingAccountsStaff({ ...editingAccountsStaff, email: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Save Changes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setIsEditAccountsModalOpen(false); setEditingAccountsStaff(null); }}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* MODAL 9: Edit Patient Modal */}
+                        {isEditPatientModalOpen && editingPatient && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-cyan-600 to-blue-600 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
+                                    Patient ID: {editingPatient.patient_id}
+                                  </span>
+                                  <h3 className="text-lg font-bold mt-1">Edit Patient Profile</h3>
+                                  <p className="text-xs text-cyan-100">Update medical records & patient contact information</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => { setIsEditPatientModalOpen(false); setEditingPatient(null); }}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleUpdatePatientSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Patient Full Name *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={editingPatient.name || ''}
+                                    onChange={(e) => setEditingPatient({ ...editingPatient, name: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Phone Number *</label>
+                                    <input
+                                      type="tel"
+                                      required
+                                      value={editingPatient.phone || ''}
+                                      onChange={(e) => setEditingPatient({ ...editingPatient, phone: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
+                                    <input
+                                      type="email"
+                                      value={editingPatient.email || ''}
+                                      onChange={(e) => setEditingPatient({ ...editingPatient, email: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Residential Address</label>
+                                  <input
+                                    type="text"
+                                    value={editingPatient.address || ''}
+                                    onChange={(e) => setEditingPatient({ ...editingPatient, address: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Blood Group</label>
+                                    <select
+                                      value={editingPatient.blood_group || 'O+'}
+                                      onChange={(e) => setEditingPatient({ ...editingPatient, blood_group: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    >
+                                      {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(bg => (
+                                        <option key={bg} value={bg}>{bg}</option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Gender</label>
+                                    <select
+                                      value={editingPatient.gender || 'Male'}
+                                      onChange={(e) => setEditingPatient({ ...editingPatient, gender: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    >
+                                      <option value="Male">Male</option>
+                                      <option value="Female">Female</option>
+                                      <option value="Other">Other</option>
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-cyan-700 hover:bg-cyan-800 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Save Changes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setIsEditPatientModalOpen(false); setEditingPatient(null); }}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* MODAL 10: Add Appointment Modal */}
+                        {isAddAppointmentModalOpen && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-cyan-700 to-blue-700 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <h3 className="text-lg font-bold">Admin Doctor Appointment Booking</h3>
+                                  <p className="text-xs text-cyan-200">Book new serial directly into doctor's consultation queue</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setIsAddAppointmentModalOpen(false)}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleScheduleAppointmentSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Patient ID *</label>
+                                    <input
+                                      type="text"
+                                      required
+                                      placeholder="e.g. P01"
+                                      value={appointmentForm.patient_id}
+                                      onChange={(e) => setAppointmentForm({ ...appointmentForm, patient_id: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Patient Name *</label>
+                                    <input
+                                      type="text"
+                                      required
+                                      placeholder="e.g. Akramul Hasan"
+                                      value={appointmentForm.patient_name}
+                                      onChange={(e) => setAppointmentForm({ ...appointmentForm, patient_name: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Patient Phone *</label>
+                                    <input
+                                      type="tel"
+                                      required
+                                      placeholder="017xxxxxxxx"
+                                      value={appointmentForm.patient_phone}
+                                      onChange={(e) => setAppointmentForm({ ...appointmentForm, patient_phone: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Select Doctor *</label>
+                                    <select
+                                      required
+                                      value={appointmentForm.doctor_id}
+                                      onChange={(e) => setAppointmentForm({ ...appointmentForm, doctor_id: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    >
+                                      <option value="">-- Choose Specialist Doctor --</option>
+                                      {doctors.map(d => (
+                                        <option key={d.id} value={d.id}>{d.name} ({d.specialty})</option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Appointment Date *</label>
+                                    <input
+                                      type="date"
+                                      required
+                                      value={appointmentForm.appointment_date}
+                                      onChange={(e) => setAppointmentForm({ ...appointmentForm, appointment_date: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Time Slot *</label>
+                                    <input
+                                      type="text"
+                                      value={appointmentForm.appointment_time}
+                                      onChange={(e) => setAppointmentForm({ ...appointmentForm, appointment_time: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Symptoms / Purpose</label>
+                                  <input
+                                    type="text"
+                                    value={appointmentForm.symptoms}
+                                    onChange={(e) => setAppointmentForm({ ...appointmentForm, symptoms: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                  />
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-cyan-700 hover:bg-cyan-800 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Confirm & Book Serial
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setIsAddAppointmentModalOpen(false)}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* MODAL 11: Add Medicine Modal */}
+                        {isAddMedicineModalOpen && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-emerald-800 to-teal-800 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <h3 className="text-lg font-bold">Add Medicine to Pharmacy</h3>
+                                  <p className="text-xs text-emerald-200">Register new drug into hospital inventory</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setIsAddMedicineModalOpen(false)}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleAddMedicineSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Medicine Brand Name *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    placeholder="e.g. Napa Extra, Maxpro 20mg"
+                                    value={medicineForm.name}
+                                    onChange={(e) => setMedicineForm({ ...medicineForm, name: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Therapeutic Category</label>
+                                    <input
+                                      type="text"
+                                      value={medicineForm.category}
+                                      onChange={(e) => setMedicineForm({ ...medicineForm, category: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Dosage Form</label>
+                                    <input
+                                      type="text"
+                                      value={medicineForm.form}
+                                      onChange={(e) => setMedicineForm({ ...medicineForm, form: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Selling Price (৳) *</label>
+                                    <input
+                                      type="number"
+                                      required
+                                      value={medicineForm.price}
+                                      onChange={(e) => setMedicineForm({ ...medicineForm, price: Number(e.target.value) })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Manufacturer / Pharma</label>
+                                    <input
+                                      type="text"
+                                      value={medicineForm.manufacturer}
+                                      onChange={(e) => setMedicineForm({ ...medicineForm, manufacturer: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 pt-1">
+                                  <input
+                                    type="checkbox"
+                                    id="add-rx-req"
+                                    checked={medicineForm.prescriptionRequired}
+                                    onChange={(e) => setMedicineForm({ ...medicineForm, prescriptionRequired: e.target.checked })}
+                                    className="w-4 h-4 text-emerald-600 rounded border-slate-300"
+                                  />
+                                  <label htmlFor="add-rx-req" className="font-bold text-slate-800 dark:text-slate-200">
+                                    Requires Doctor's Prescription (প্রেসক্রিপশন আবশ্যক)
+                                  </label>
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Add to Medicine Roster
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setIsAddMedicineModalOpen(false)}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* MODAL 12: Edit Medicine Modal */}
+                        {isEditMedicineModalOpen && editingMedicine && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-emerald-800 to-teal-800 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <h3 className="text-lg font-bold">Edit Medicine Details</h3>
+                                  <p className="text-xs text-emerald-200">Update drug name, price and manufacturer</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => { setIsEditMedicineModalOpen(false); setEditingMedicine(null); }}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleUpdateMedicineSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Medicine Brand Name *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={editingMedicine.name || ''}
+                                    onChange={(e) => setEditingMedicine({ ...editingMedicine, name: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Therapeutic Category</label>
+                                    <input
+                                      type="text"
+                                      value={editingMedicine.category || ''}
+                                      onChange={(e) => setEditingMedicine({ ...editingMedicine, category: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Dosage Form</label>
+                                    <input
+                                      type="text"
+                                      value={editingMedicine.form || ''}
+                                      onChange={(e) => setEditingMedicine({ ...editingMedicine, form: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Price (৳) *</label>
+                                    <input
+                                      type="number"
+                                      required
+                                      value={editingMedicine.price || ''}
+                                      onChange={(e) => setEditingMedicine({ ...editingMedicine, price: Number(e.target.value) })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Manufacturer</label>
+                                    <input
+                                      type="text"
+                                      value={editingMedicine.manufacturer || ''}
+                                      onChange={(e) => setEditingMedicine({ ...editingMedicine, manufacturer: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Save Changes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setIsEditMedicineModalOpen(false); setEditingMedicine(null); }}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* MODAL 13: Add Lab Test Modal */}
+                        {isAddLabTestModalOpen && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <h3 className="text-lg font-bold">Add Diagnostic Test Package</h3>
+                                  <p className="text-xs text-blue-200">Register new pathology test into laboratory catalog</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setIsAddLabTestModalOpen(false)}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleAddLabTestSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Test Package Title *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    placeholder="e.g. Complete Blood Count (CBC) with ESR"
+                                    value={labTestForm.title}
+                                    onChange={(e) => setLabTestForm({ ...labTestForm, title: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Diagnostic Category</label>
+                                    <input
+                                      type="text"
+                                      value={labTestForm.category}
+                                      onChange={(e) => setLabTestForm({ ...labTestForm, category: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Test Price (৳) *</label>
+                                    <input
+                                      type="number"
+                                      required
+                                      value={labTestForm.price}
+                                      onChange={(e) => setLabTestForm({ ...labTestForm, price: Number(e.target.value) })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Fasting Requirement</label>
+                                    <input
+                                      type="text"
+                                      placeholder="e.g. 10-12 hours fasting"
+                                      value={labTestForm.fastingRequired}
+                                      onChange={(e) => setLabTestForm({ ...labTestForm, fastingRequired: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Report Delivery Time</label>
+                                    <input
+                                      type="text"
+                                      placeholder="e.g. Within 24 Hours"
+                                      value={labTestForm.reportDeliveryTime}
+                                      onChange={(e) => setLabTestForm({ ...labTestForm, reportDeliveryTime: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Add Diagnostic Test
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setIsAddLabTestModalOpen(false)}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* MODAL 14: Edit Lab Test Modal */}
+                        {isEditLabTestModalOpen && editingLabTest && (
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150 my-6">
+                              <div className="bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-white flex items-center justify-between">
+                                <div>
+                                  <h3 className="text-lg font-bold">Edit Diagnostic Test Package</h3>
+                                  <p className="text-xs text-blue-200">Update pathology test parameters and pricing</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => { setIsEditLabTestModalOpen(false); setEditingLabTest(null); }}
+                                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+
+                              <form onSubmit={handleUpdateLabTestSubmit} className="p-6 space-y-3.5 text-xs">
+                                <div>
+                                  <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Test Title *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={editingLabTest.title || ''}
+                                    onChange={(e) => setEditingLabTest({ ...editingLabTest, title: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Category</label>
+                                    <input
+                                      type="text"
+                                      value={editingLabTest.category || ''}
+                                      onChange={(e) => setEditingLabTest({ ...editingLabTest, category: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Test Price (৳) *</label>
+                                    <input
+                                      type="number"
+                                      required
+                                      value={editingLabTest.price || ''}
+                                      onChange={(e) => setEditingLabTest({ ...editingLabTest, price: Number(e.target.value) })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Fasting Requirement</label>
+                                    <input
+                                      type="text"
+                                      value={editingLabTest.fastingRequired || ''}
+                                      onChange={(e) => setEditingLabTest({ ...editingLabTest, fastingRequired: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Delivery Time</label>
+                                    <input
+                                      type="text"
+                                      value={editingLabTest.reportDeliveryTime || ''}
+                                      onChange={(e) => setEditingLabTest({ ...editingLabTest, reportDeliveryTime: e.target.value })}
+                                      className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="flex gap-3 pt-3">
+                                  <button
+                                    type="submit"
+                                    className="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-xs transition-colors"
+                                  >
+                                    Save Changes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setIsEditLabTestModalOpen(false); setEditingLabTest(null); }}
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        )}
                         {adminViewingReceipt && (
                           <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
                             <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-6">

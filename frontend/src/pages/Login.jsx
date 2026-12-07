@@ -53,11 +53,11 @@ const Login = ({ setActivePage }) => {
     doctor: {
       role: 'doctor',
       id: 'D101',
-      pass: 'password123',
+      pass: 'doctor123',
       nameBn: 'ডাক্তার চেম্বার',
       nameEn: 'Doctor Chamber',
-      badgeBn: 'BMDC Reg: D101',
-      badgeEn: 'BMDC Reg: D101',
+      badgeBn: 'ID: D101',
+      badgeEn: 'ID: D101',
       color: 'purple',
       icon: Stethoscope,
       descBn: 'দৈনিক রোগীর সিরিয়াল, ই-প্রেসক্রিপশন রাইটার ও ক্লিনিকাল নোটস',
@@ -66,11 +66,11 @@ const Login = ({ setActivePage }) => {
     lab: {
       role: 'lab',
       id: 'L101',
-      pass: 'password123',
+      pass: 'lab123',
       nameBn: 'ডায়াগনস্টিক ল্যাব',
       nameEn: 'Diagnostic LIMS',
-      badgeBn: 'Lab ID: L101',
-      badgeEn: 'Lab ID: L101',
+      badgeBn: 'ID: L101',
+      badgeEn: 'ID: L101',
       color: 'sky',
       icon: FlaskConical,
       descBn: 'প্যারামিটার এন্ট্রি, বারকোড ভেরিফিকেশন ও টেস্ট রেজাল্ট অনুমোদন',
@@ -79,11 +79,11 @@ const Login = ({ setActivePage }) => {
     accounts: {
       role: 'accounts',
       id: 'A101',
-      pass: 'password123',
+      pass: 'account123',
       nameBn: 'অ্যাকাউন্টস সেকশন',
       nameEn: 'Hospital Billing',
-      badgeBn: 'Desk: A101',
-      badgeEn: 'Desk: A101',
+      badgeBn: 'ID: A101',
+      badgeEn: 'ID: A101',
       color: 'emerald',
       icon: Landmark,
       descBn: 'ইনভয়েস জেনারেশন, বিকাশ/নগদ পেমেন্ট রিকনসিলিয়েশন ও ক্যাশ কাউন্টার',
@@ -91,16 +91,16 @@ const Login = ({ setActivePage }) => {
     },
     admin: {
       role: 'admin',
-      id: 'admin@medicare.com',
+      id: 'ADMIN',
       pass: 'admin123',
       nameBn: 'সেন্ট্রাল অ্যাডমিন',
       nameEn: 'System Command',
-      badgeBn: 'Root Access',
-      badgeEn: 'Root Access',
+      badgeBn: 'ID: ADMIN',
+      badgeEn: 'ID: ADMIN',
       color: 'rose',
       icon: ShieldCheck,
-      descBn: 'হাসপাতাল ম্যানেজমেন্ট, ইউজার রোল পারমিশন, ডাক্তার ও ল্যাব কন্ট্রোল',
-      descEn: 'Hospital command center, audit logs, staff credentials control'
+      descBn: 'হাসপাতাল কমান্ড সেন্টার, ডাক্তার, ল্যাব ও অ্যাকাউন্টস ম্যানেজমেন্ট',
+      descEn: 'Hospital command center, staff credentials control'
     }
   };
 
@@ -445,9 +445,9 @@ const Login = ({ setActivePage }) => {
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between font-bn">
                   <span className="flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                    <span>{isBn ? 'ইউজার আইডি / ইমেইল ঠিকানা *' : 'User ID / Email Address *'}</span>
+                    <span>{isBn ? 'ইউজার আইডি নম্বর (User ID) *' : 'User ID Number *'}</span>
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400">P01, D101, L101</span>
+                  <span className="text-[10px] font-mono text-slate-400">P01, D101, L101, A101, ADMIN</span>
                 </label>
                 <div className="relative">
                   <input
@@ -455,7 +455,7 @@ const Login = ({ setActivePage }) => {
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder={isBn ? 'যেমন: P01 অথবা doctor@medicare.com' : 'e.g. P01 or doctor@medicare.com'}
+                    placeholder={isBn ? 'যেমন: P01, D101, L101, A101, ADMIN' : 'e.g. P01, D101, L101, A101, ADMIN'}
                     className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all font-mono text-slate-800 dark:text-slate-100"
                   />
                 </div>

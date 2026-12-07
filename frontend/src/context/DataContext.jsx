@@ -831,7 +831,9 @@ export const DataProvider = ({ children }) => {
         const uId = String(user.patient_id || '').trim().toUpperCase();
         const aId = String(a.patient_code || a.patient_id || '').trim().toUpperCase();
         if (uId && aId) {
-          return uId === aId;
+          const cleanU = uId.replace(/^P0*/i, '');
+          const cleanA = aId.replace(/^P0*/i, '');
+          return uId === aId || (cleanU && cleanA && cleanU === cleanA);
         }
         return false;
       })
@@ -862,7 +864,9 @@ export const DataProvider = ({ children }) => {
         const uId = String(user.patient_id || '').trim().toUpperCase();
         const bId = String(b.patient_id || '').trim().toUpperCase();
         if (uId && bId) {
-          return uId === bId;
+          const cleanU = uId.replace(/^P0*/i, '');
+          const cleanB = bId.replace(/^P0*/i, '');
+          return uId === bId || (cleanU && cleanB && cleanU === cleanB);
         }
         return false;
       })
@@ -878,7 +882,9 @@ export const DataProvider = ({ children }) => {
         const uPatientId = String(user.patient_id || '').trim().toUpperCase();
         const rxPatientId = String(rx.patient_id || '').trim().toUpperCase();
         if (uPatientId && rxPatientId) {
-          return uPatientId === rxPatientId || rxPatientId === `P${uPatientId}` || uPatientId === `P${rxPatientId}`;
+          const cleanU = uPatientId.replace(/^P0*/i, '');
+          const cleanRx = rxPatientId.replace(/^P0*/i, '');
+          return uPatientId === rxPatientId || (cleanU && cleanRx && cleanU === cleanRx);
         }
 
         return false;
