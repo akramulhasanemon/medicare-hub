@@ -218,7 +218,7 @@ const QuickReportTrackerModal = ({ isOpen, onClose, initialToken = '', setActive
 
             {/* Search Result */}
             {matchedBooking ? (
-              <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/40 border border-blue-200 space-y-4 animate-in fade-in duration-200">
+              <div id="printable-tracker-slip" className="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/40 border border-blue-200 space-y-4 animate-in fade-in duration-200">
                 <div className="flex justify-between items-start gap-3 border-b border-blue-200/60 pb-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -308,7 +308,7 @@ const QuickReportTrackerModal = ({ isOpen, onClose, initialToken = '', setActive
                     onClick={() => {
                       window.print();
                     }}
-                    className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                    className="print:hidden w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>

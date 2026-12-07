@@ -174,22 +174,44 @@ body, .glass, header, footer, modal {
   }
   #printable-patient-report,
   #printable-patient-report *,
+  #printable-patient-prescription,
+  #printable-patient-prescription *,
   #printable-receipt,
   #printable-receipt *,
+  #admin-printable-receipt,
+  #admin-printable-receipt *,
   #printable-lab,
-  #printable-lab * {
+  #printable-lab *,
+  #printable-rx,
+  #printable-rx *,
+  #printable-tracker-slip,
+  #printable-tracker-slip *,
+  #printable-chamber-slip,
+  #printable-chamber-slip * {
     visibility: visible;
   }
   #printable-patient-report,
+  #printable-patient-prescription,
   #printable-receipt,
-  #printable-lab {
-    position: absolute;
+  #admin-printable-receipt,
+  #printable-lab,
+  #printable-rx,
+  #printable-tracker-slip,
+  #printable-chamber-slip {
+    position: fixed;
     left: 0;
     top: 0;
     width: 100%;
     margin: 0;
-    padding: 15px;
-    border: none;
-    box-shadow: none;
+    padding: 20px;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    box-shadow: none !important;
+    z-index: 9999;
+  }
+  .print\:hidden {
+    display: none !important;
+    visibility: hidden !important;
   }
 }

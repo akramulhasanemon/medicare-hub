@@ -1018,7 +1018,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
           onClick={(e) => { if (e.target === e.currentTarget) setSelectedPrescription(null); }}
           className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         >
-          <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-150">
+          <div id="printable-chamber-slip" className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-150">
             <div className="bg-gradient-to-r from-cyan-600 to-blue-600 p-6 text-white flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-bold">Appointment & Chamber Slip</h3>
@@ -1071,7 +1071,7 @@ const UserDashboard = ({ setActivePage, onOpenTracker }) => {
                 </div>
               )}
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-3 pt-2 print:hidden">
                 <button
                   onClick={() => window.print()}
                   className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5"
