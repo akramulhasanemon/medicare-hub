@@ -203,7 +203,8 @@ const AppContent = () => {
       <EmergencyModal />
       <QuickReportTrackerModal 
         isOpen={isTrackerOpen} 
-        onClose={() => setIsTrackerOpen(false)} 
+        onClose={() => setIsTrackerOpen(false)}
+        setActivePage={setActivePage}
       />
       <FloatingQuickActionDial 
         setActivePage={setActivePage} 
