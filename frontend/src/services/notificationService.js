@@ -191,22 +191,32 @@ export const getMobileSmsUrl = (user) => {
 /**
  * Send / Dispatch Registration Email (Local Log + Webhook / API Relay)
  */
+const MEDICAL_LOGO_URL = 'https://cdn-icons-png.flaticon.com/512/2966/2966327.png';
+
+const isDeliverableEmail = (email) => {
+  if (!email || typeof email !== 'string') return false;
+  const trimmed = email.trim().toLowerCase();
+  if (!trimmed.includes('@') || !trimmed.includes('.')) return false;
+  if (trimmed.endsWith('@medicare.com') || trimmed.endsWith('@example.com')) return false;
+  return true;
+};
+
 export const sendRegistrationEmail = async (user) => {
   const { subject, bodyText } = formatRegistrationEmail(user);
-  const email = user.email || 'user@example.com';
+  const email = (user.email || '').trim();
   const name = user.name || 'Valued Member';
   const id = user.patient_id || user.id || 'N/A';
   const timestamp = new Date().toISOString();
 
   let apiDelivered = false;
 
-  // 1. Try EmailJS REST API first (delivers directly to the newly registered user's email)
+  // 1. Try EmailJS REST API first (delivers directly to the newly registered user's real email)
   const emailJsConfig = JSON.parse(localStorage.getItem('medicare_emailjs_config') || '{}');
   const emailJsPublicKey = emailJsConfig.publicKey || 'jnnIRvPbYPA5uBX4c';
   const emailJsServiceId = emailJsConfig.serviceId || 'service_xuz8s1b';
   const emailJsTemplateId = emailJsConfig.templateId || 'template_pu3bb1s';
 
-  if (email && emailJsServiceId && emailJsTemplateId && emailJsPublicKey) {
+  if (isDeliverableEmail(email) && emailJsServiceId && emailJsTemplateId && emailJsPublicKey) {
     try {
       const ejRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
@@ -221,7 +231,10 @@ export const sendRegistrationEmail = async (user) => {
             email: email,
             user_email: email,
             recipient: email,
-            reply_to: email,
+            reply_to: 'no-reply@shasthopulse.com',
+            from_name: 'ShasthoPulse | MediCare Hub',
+            hospital_name: 'ShasthoPulse | MediCare Hub',
+            logo_url: MEDICAL_LOGO_URL,
             name: name,
             user_id: id,
             title: subject,
@@ -238,15 +251,15 @@ export const sendRegistrationEmail = async (user) => {
     }
   }
 
-  // 2. Fallback to Web3Forms only if EmailJS didn't deliver
-  if (!apiDelivered) {
+  // 2. Fallback to Web3Forms only if EmailJS didn't deliver and email is real
+  if (!apiDelivered && isDeliverableEmail(email)) {
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           access_key: '0cb0bb0e-6f81-4322-8349-f53e3df6a1f8',
-          name: `MediCare Hub (${name})`,
+          name: `ShasthoPulse | MediCare Hub (${name})`,
           email: email,
           subject: subject,
           message: bodyText
@@ -351,7 +364,7 @@ ShasthoPulse / MediCare Hub Security Team`;
   const emailJsServiceId = emailJsConfig.serviceId || 'service_xuz8s1b';
   const emailJsTemplateId = emailJsConfig.templateId || 'template_pu3bb1s';
 
-  if (!smtpDelivered && emailJsServiceId && emailJsTemplateId && emailJsPublicKey) {
+  if (!smtpDelivered && isDeliverableEmail(email) && emailJsServiceId && emailJsTemplateId && emailJsPublicKey) {
     try {
       const ejRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
@@ -366,7 +379,10 @@ ShasthoPulse / MediCare Hub Security Team`;
             email: email,
             user_email: email,
             recipient: email,
-            reply_to: email,
+            reply_to: 'no-reply@shasthopulse.com',
+            from_name: 'ShasthoPulse | MediCare Hub',
+            hospital_name: 'ShasthoPulse | MediCare Hub',
+            logo_url: MEDICAL_LOGO_URL,
             name: name,
             user_id: id,
             otp_code: otpCode,

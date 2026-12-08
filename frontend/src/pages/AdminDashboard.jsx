@@ -2548,10 +2548,13 @@ const AdminDashboard = ({ setActivePage }) => {
                                   </div>
 
                                   <div>
-                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Doctor Email</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                                      {isBn ? 'ডাক্তার ইমেইল *' : 'Doctor Email *'}
+                                    </label>
                                     <input
                                       type="email"
-                                      placeholder="doctor@medicare.com"
+                                      required
+                                      placeholder="example@gmail.com"
                                       value={doctorForm.email}
                                       onChange={(e) => setDoctorForm({ ...doctorForm, email: e.target.value })}
                                       className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
@@ -2717,10 +2720,13 @@ const AdminDashboard = ({ setActivePage }) => {
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                                      {isBn ? 'ইমেইল ঠিকানা *' : 'Email Address *'}
+                                    </label>
                                     <input
                                       type="email"
-                                      placeholder="name.lab@medicare.com"
+                                      required
+                                      placeholder="example@gmail.com"
                                       value={labForm.email}
                                       onChange={(e) => setLabForm({ ...labForm, email: e.target.value })}
                                       className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
@@ -2899,10 +2905,13 @@ const AdminDashboard = ({ setActivePage }) => {
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                                      {isBn ? 'ইমেইল ঠিকানা *' : 'Email Address *'}
+                                    </label>
                                     <input
                                       type="email"
-                                      placeholder="name.accounts@medicare.com"
+                                      required
+                                      placeholder="example@gmail.com"
                                       value={accountsForm.email}
                                       onChange={(e) => setAccountsForm({ ...accountsForm, email: e.target.value })}
                                       className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -3078,10 +3087,13 @@ const AdminDashboard = ({ setActivePage }) => {
 
                                 <div className="grid grid-cols-2 gap-3">
                                   <div>
-                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">Email Address</label>
+                                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1">
+                                      {isBn ? 'ইমেইল ঠিকানা *' : 'Email Address *'}
+                                    </label>
                                     <input
                                       type="email"
-                                      placeholder="patient@medicare.com"
+                                      required
+                                      placeholder="example@gmail.com"
                                       value={patientForm.email}
                                       onChange={(e) => setPatientForm({ ...patientForm, email: e.target.value })}
                                       className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
