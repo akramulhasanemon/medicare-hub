@@ -241,21 +241,42 @@ export const AuthProvider = ({ children }) => {
       return { success: true, user: accountsUser };
     }
 
-    // 7. Demo Fallback: Patient (ID: P01)
-    if (upperIdent === 'P01' && (pass === '1234' || pass === 'patient123' || pass === 'password123')) {
-      const patientUser = {
-        id: 2,
-        patient_id: 'P01',
-        name: 'John Doe',
-        email: 'patient@medicare.com',
-        role: 'patient',
-        phone: '01811112233',
-        address: 'House 14, Road 5, Dhanmondi, Dhaka',
-        blood_group: 'B+'
+    // 7. Demo & Hospital Record Fallback: Patients (P01, P02, or any Pxx in hospital records with default password)
+    if (/^P\d+$/i.test(upperIdent) && (pass === '1234' || pass === 'patient123' || pass === 'password123' || isCommonDefaultPass)) {
+      const demoPatients = {
+        P01: { id: 2, patient_id: 'P01', name: 'John Doe', email: 'patient@medicare.com', role: 'patient', phone: '01811112233', address: 'House 14, Road 5, Dhanmondi, Dhaka', blood_group: 'B+' },
+        P02: { id: 3, patient_id: 'P02', name: 'Tanvir Hassan', email: 'tanvir@medicare.com', role: 'patient', phone: '01712345678', address: 'Mirpur-10, Dhaka', blood_group: 'A+' }
       };
-      setUser(patientUser);
-      localStorage.setItem('medicare_user', JSON.stringify(patientUser));
-      return { success: true, user: patientUser };
+      let matchedPatient = demoPatients[upperIdent] || null;
+
+      if (!matchedPatient) {
+        const recordKeys = ['medicare_appointments', 'medicare_invoices', 'medicare_prescriptions', 'medicare_lab_bookings'];
+        for (const key of recordKeys) {
+          try {
+            const items = JSON.parse(localStorage.getItem(key) || '[]');
+            const hit = Array.isArray(items) && items.find(item => String(item.patient_id || item.patient_code || '').trim().toUpperCase() === upperIdent);
+            if (hit) {
+              matchedPatient = {
+                id: hit.id || Date.now(),
+                patient_id: upperIdent,
+                name: hit.patient_name || `Patient ${upperIdent}`,
+                email: hit.patient_email || `${upperIdent.toLowerCase()}@medicare.com`,
+                role: 'patient',
+                phone: hit.patient_phone || '01700000000',
+                address: hit.address || 'Dhaka, Bangladesh',
+                blood_group: hit.blood_group || 'O+'
+              };
+              break;
+            }
+          } catch {}
+        }
+      }
+
+      if (matchedPatient) {
+        setUser(matchedPatient);
+        localStorage.setItem('medicare_user', JSON.stringify(matchedPatient));
+        return { success: true, user: matchedPatient };
+      }
     }
 
     return { 
@@ -290,6 +311,14 @@ export const AuthProvider = ({ children }) => {
       const data = await response.json();
       if (response.ok && data.status === 'success') {
         const registeredUser = data.data.user;
+        try {
+          const existingReg = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
+          const already = existingReg.some(u => String(u.patient_id || '').toUpperCase() === String(registeredUser.patient_id || '').toUpperCase());
+          if (!already) {
+            existingReg.push({ ...registeredUser, password: userData.password });
+            localStorage.setItem('medicare_registered_users', JSON.stringify(existingReg));
+          }
+        } catch {}
         // DO NOT AUTO-LOGIN: User must explicitly log in with their newly assigned ID & password
         const notif = await dispatchRegistrationNotifications(registeredUser);
         return { success: true, user: registeredUser, patient_id: registeredUser.patient_id, notifications: notif };
