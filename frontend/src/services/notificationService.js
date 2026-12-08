@@ -194,27 +194,70 @@ export const getMobileSmsUrl = (user) => {
 export const sendRegistrationEmail = async (user) => {
   const { subject, bodyText } = formatRegistrationEmail(user);
   const email = user.email || 'user@example.com';
+  const name = user.name || 'Valued Member';
+  const id = user.patient_id || user.id || 'N/A';
   const timestamp = new Date().toISOString();
 
-  // Attempt real web email relay (via Web3Forms public API)
   let apiDelivered = false;
-  try {
-    const res = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key: '0cb0bb0e-6f81-4322-8349-f53e3df6a1f8', // Public free web notification endpoint
-        name: `MediCare Hub (${user.name})`,
-        email: email,
-        subject: subject,
-        message: bodyText
-      })
-    });
-    if (res.ok) {
-      apiDelivered = true;
+
+  // 1. Try EmailJS REST API first (delivers directly to the newly registered user's email)
+  const emailJsConfig = JSON.parse(localStorage.getItem('medicare_emailjs_config') || '{}');
+  const emailJsPublicKey = emailJsConfig.publicKey || 'jnnIRvPbYPA5uBX4c';
+  const emailJsServiceId = emailJsConfig.serviceId || 'service_xuz8s1b';
+  const emailJsTemplateId = emailJsConfig.templateId || 'template_pu3bb1s';
+
+  if (email && emailJsServiceId && emailJsTemplateId && emailJsPublicKey) {
+    try {
+      const ejRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: emailJsServiceId,
+          template_id: emailJsTemplateId,
+          user_id: emailJsPublicKey,
+          template_params: {
+            to_email: email,
+            to_name: name,
+            email: email,
+            user_email: email,
+            recipient: email,
+            reply_to: email,
+            name: name,
+            user_id: id,
+            title: subject,
+            subject: subject,
+            message: bodyText
+          }
+        })
+      });
+      if (ejRes.ok) {
+        apiDelivered = true;
+      }
+    } catch (err) {
+      console.log('EmailJS registration email failed:', err);
     }
-  } catch (err) {
-    console.log('Online email relay skipped, logging in hospital outbox:', err);
+  }
+
+  // 2. Fallback to Web3Forms only if EmailJS didn't deliver
+  if (!apiDelivered) {
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: '0cb0bb0e-6f81-4322-8349-f53e3df6a1f8',
+          name: `MediCare Hub (${name})`,
+          email: email,
+          subject: subject,
+          message: bodyText
+        })
+      });
+      if (res.ok) {
+        apiDelivered = true;
+      }
+    } catch (err) {
+      console.log('Online email relay skipped, logging in hospital outbox:', err);
+    }
   }
 
   const emailRecord = {
