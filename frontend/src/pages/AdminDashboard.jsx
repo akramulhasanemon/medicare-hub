@@ -2460,15 +2460,17 @@ const AdminDashboard = ({ setActivePage }) => {
 
                         {/* MODAL 1: Add Doctor Modal */}
                         {isAddDoctorModalOpen && (
-                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
-                              <div className="bg-gradient-to-r from-purple-700 to-indigo-700 p-6 text-white flex items-center justify-between">
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
+                              <div className="bg-gradient-to-r from-purple-700 to-indigo-700 p-5 text-white flex items-center justify-between shrink-0">
                                 <div>
                                   <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
                                     Auto ID: {getNextDoctorCode()}
                                   </span>
-                                  <h3 className="text-lg font-bold mt-1">Add Specialist Doctor</h3>
-                                  <p className="text-xs text-purple-200">New doctor will be assigned ID {getNextDoctorCode()}</p>
+                                  <h3 className="text-lg font-bold mt-1">{isBn ? 'নতুন বিশেষজ্ঞ ডাক্তার যোগ করুন' : 'Add Specialist Doctor'}</h3>
+                                  <p className="text-xs text-purple-200">
+                                    {isBn ? `নতুন ডাক্তারের আইডি হবে ${getNextDoctorCode()}` : `New doctor will be assigned ID ${getNextDoctorCode()}`}
+                                  </p>
                                 </div>
                                 <button
                                   type="button"
@@ -2479,11 +2481,15 @@ const AdminDashboard = ({ setActivePage }) => {
                                 </button>
                               </div>
 
-                              <form onSubmit={handleAddDoctorSubmit} className="p-6 space-y-3.5 text-xs">
+                              <form onSubmit={handleAddDoctorSubmit} className="p-6 space-y-3.5 text-xs overflow-y-auto flex-1">
                                 <div className="bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 p-3 rounded-2xl flex items-center gap-2 text-purple-900 dark:text-purple-200 font-medium">
                                   <ShieldCheck className="w-4 h-4 text-purple-700 dark:text-purple-400 shrink-0" />
                                   <span>
-                                    <strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই ডাক্তারের আইডি (<strong>{getNextDoctorCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।
+                                    {isBn ? (
+                                      <><strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই ডাক্তারের আইডি (<strong>{getNextDoctorCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।</>
+                                    ) : (
+                                      <><strong>Permanent ID:</strong> Once created, this Doctor ID (<strong>{getNextDoctorCode()}</strong>) is permanently locked.</>
+                                    )}
                                   </span>
                                 </div>
 
@@ -2664,15 +2670,17 @@ const AdminDashboard = ({ setActivePage }) => {
 
                         {/* MODAL 2: Add Lab Employee Modal */}
                         {isAddLabModalOpen && (
-                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
-                              <div className="bg-gradient-to-r from-cyan-700 to-blue-700 p-6 text-white flex items-center justify-between">
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
+                              <div className="bg-gradient-to-r from-cyan-700 to-blue-700 p-5 text-white flex items-center justify-between shrink-0">
                                 <div>
                                   <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
                                     Auto ID: {getNextLabCode()}
                                   </span>
-                                  <h3 className="text-lg font-bold mt-1">Add Laboratory Employee</h3>
-                                  <p className="text-xs text-cyan-200">Will be assigned ID {getNextLabCode()} for login</p>
+                                  <h3 className="text-lg font-bold mt-1">{isBn ? 'ল্যাবরেটরি কর্মী যোগ করুন' : 'Add Laboratory Employee'}</h3>
+                                  <p className="text-xs text-cyan-200">
+                                    {isBn ? `লগইনের জন্য নির্ধারিত আইডি: ${getNextLabCode()}` : `Will be assigned ID ${getNextLabCode()} for login`}
+                                  </p>
                                 </div>
                                 <button
                                   type="button"
@@ -2683,11 +2691,15 @@ const AdminDashboard = ({ setActivePage }) => {
                                 </button>
                               </div>
 
-                              <form onSubmit={handleAddLabSubmit} className="p-6 space-y-3.5 text-xs">
+                              <form onSubmit={handleAddLabSubmit} className="p-6 space-y-3.5 text-xs overflow-y-auto flex-1">
                                 <div className="bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 p-3 rounded-2xl flex items-center gap-2 text-cyan-900 dark:text-cyan-200 font-medium">
                                   <ShieldCheck className="w-4 h-4 text-cyan-700 dark:text-cyan-400 shrink-0" />
                                   <span>
-                                    <strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই ল্যাব কর্মীর আইডি (<strong>{getNextLabCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।
+                                    {isBn ? (
+                                      <><strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই ল্যাব কর্মীর আইডি (<strong>{getNextLabCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।</>
+                                    ) : (
+                                      <><strong>Permanent ID:</strong> Once created, this Lab Staff ID (<strong>{getNextLabCode()}</strong>) is permanently locked.</>
+                                    )}
                                   </span>
                                 </div>
 
@@ -2840,15 +2852,17 @@ const AdminDashboard = ({ setActivePage }) => {
 
                         {/* MODAL 3: Add Accounts Staff Modal */}
                         {isAddAccountsModalOpen && (
-                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
-                              <div className="bg-gradient-to-r from-emerald-800 to-teal-800 p-6 text-white flex items-center justify-between">
+                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-150">
+                              <div className="bg-gradient-to-r from-emerald-800 to-teal-800 p-5 text-white flex items-center justify-between shrink-0">
                                 <div>
                                   <span className="text-[10px] font-mono font-bold bg-white/20 px-2 py-0.5 rounded uppercase">
                                     Auto ID: {getNextAccountsCode()}
                                   </span>
-                                  <h3 className="text-lg font-bold mt-1">Add Accounts & Finance Officer</h3>
-                                  <p className="text-xs text-emerald-200">Will be assigned ID {getNextAccountsCode()} for login</p>
+                                  <h3 className="text-lg font-bold mt-1">{isBn ? 'হিসাব ও ফাইন্যান্স কর্মকর্তা যোগ করুন' : 'Add Accounts & Finance Officer'}</h3>
+                                  <p className="text-xs text-emerald-200">
+                                    {isBn ? `লগইনের জন্য নির্ধারিত আইডি: ${getNextAccountsCode()}` : `Will be assigned ID ${getNextAccountsCode()} for login`}
+                                  </p>
                                 </div>
                                 <button
                                   type="button"
@@ -2859,11 +2873,15 @@ const AdminDashboard = ({ setActivePage }) => {
                                 </button>
                               </div>
 
-                              <form onSubmit={handleAddAccountsSubmit} className="p-6 space-y-3.5 text-xs">
+                              <form onSubmit={handleAddAccountsSubmit} className="p-6 space-y-3.5 text-xs overflow-y-auto flex-1">
                                 <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 rounded-2xl flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-medium">
                                   <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                                   <span>
-                                    <strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই হিসাব কর্মকর্তার আইডি (<strong>{getNextAccountsCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।
+                                    {isBn ? (
+                                      <><strong>স্থায়ী আইডি:</strong> তৈরি হওয়ার পর এই হিসাব কর্মকর্তার আইডি (<strong>{getNextAccountsCode()}</strong>) স্থায়ী ও অপরিবর্তনশীল থাকবে।</>
+                                    ) : (
+                                      <><strong>Permanent ID:</strong> Once created, this Accounts Officer ID (<strong>{getNextAccountsCode()}</strong>) is permanently locked.</>
+                                    )}
                                   </span>
                                 </div>
 
