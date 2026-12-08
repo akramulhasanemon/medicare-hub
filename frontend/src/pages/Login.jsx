@@ -38,6 +38,7 @@ const Login = ({ setActivePage }) => {
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [formUnlocked, setFormUnlocked] = useState(false);
 
   // Forgot Password Modal State
   const [isForgotOpen, setIsForgotOpen] = useState(false);
@@ -430,7 +431,7 @@ const Login = ({ setActivePage }) => {
             )}
 
             {/* Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
               
               {/* Field 1: Identifier */}
               <div>
@@ -443,6 +444,10 @@ const Login = ({ setActivePage }) => {
                 <div className="relative">
                   <input
                     type="text"
+                    name="medicare_user_id"
+                    autoComplete="off"
+                    readOnly={!formUnlocked}
+                    onFocus={() => setFormUnlocked(true)}
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
@@ -463,6 +468,10 @@ const Login = ({ setActivePage }) => {
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    name="medicare_user_pass"
+                    autoComplete="new-password"
+                    readOnly={!formUnlocked}
+                    onFocus={() => setFormUnlocked(true)}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

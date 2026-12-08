@@ -61,6 +61,7 @@ const Register = ({ setActivePage }) => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [formUnlocked, setFormUnlocked] = useState(false);
   const [registeredUser, setRegisteredUser] = useState(null);
   const [copied, setCopied] = useState(false);
   const [isResendingSms, setIsResendingSms] = useState(false);
@@ -462,13 +463,15 @@ const Register = ({ setActivePage }) => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5 font-bn">
               <User className="w-3.5 h-3.5 text-slate-400" /> {isBn ? 'পুরো নাম *' : 'Full Name *'}
             </label>
             <input
               type="text"
+              name="reg_patient_name"
+              autoComplete="off"
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -484,10 +487,14 @@ const Register = ({ setActivePage }) => {
               </label>
               <input
                 type="email"
+                name="reg_patient_email"
+                autoComplete="off"
+                readOnly={!formUnlocked}
+                onFocus={() => setFormUnlocked(true)}
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="name@medicare.com"
+                placeholder="example@gmail.com"
                 className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium text-slate-800 dark:text-slate-100"
               />
             </div>
@@ -549,6 +556,10 @@ const Register = ({ setActivePage }) => {
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  name="reg_patient_pass"
+                  autoComplete="new-password"
+                  readOnly={!formUnlocked}
+                  onFocus={() => setFormUnlocked(true)}
                   required
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -573,6 +584,10 @@ const Register = ({ setActivePage }) => {
               <div className="relative">
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
+                  name="reg_patient_confirm_pass"
+                  autoComplete="new-password"
+                  readOnly={!formUnlocked}
+                  onFocus={() => setFormUnlocked(true)}
                   required
                   value={formData.confirm_password}
                   onChange={(e) => setFormData({ ...formData, confirm_password: e.target.value })}
