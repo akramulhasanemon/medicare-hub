@@ -352,10 +352,46 @@ const AdminDashboard = ({ setActivePage }) => {
     );
   });
 
+  // Default Gender-Aware Avatars (used when Admin leaves image optional/blank)
+  const DEFAULT_AVATARS = {
+    doctor: {
+      Male: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
+      Female: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80'
+    },
+    lab: {
+      Male: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80',
+      Female: 'https://images.unsplash.com/photo-1594824813512-32b0c34a2618?auto=format&fit=crop&w=600&q=80'
+    },
+    accounts: {
+      Male: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80',
+      Female: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80'
+    }
+  };
+
+  const resolveAvatar = (roleType, gender, customUrl) => {
+    const trimmed = String(customUrl || '').trim();
+    if (trimmed) return trimmed;
+    const g = gender === 'Female' ? 'Female' : 'Male';
+    return DEFAULT_AVATARS[roleType]?.[g] || DEFAULT_AVATARS.doctor[g];
+  };
+
+  const handleAvatarFileUpload = (e, setter) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setter(prev => ({ ...prev, image_url: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Forms
   const [doctorForm, setDoctorForm] = useState({
     name: '',
     specialty: '',
+    gender: 'Male',
     phone: '',
     address: '',
     department_id: 1,
@@ -365,28 +401,32 @@ const AdminDashboard = ({ setActivePage }) => {
     available_days: 'Sat, Mon, Wed',
     available_time: '05:00 PM - 09:00 PM',
     bio: '',
-    image_url: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
+    image_url: '',
     email: '',
     password: 'doctor123'
   });
 
   const [labForm, setLabForm] = useState({
     name: '',
+    gender: 'Male',
     email: '',
     phone: '',
     address: '',
     specialization: 'Pathologist & Lab Technologist',
     department: 'Pathology & Diagnostic Lab',
+    image_url: '',
     password: 'lab123'
   });
 
   const [accountsForm, setAccountsForm] = useState({
     name: '',
+    gender: 'Male',
     email: '',
     phone: '',
     address: '',
     designation: 'Accounts & Billing Officer',
     section: 'Hospital Billing & Cash Counter',
+    image_url: '',
     password: 'account123'
   });
 
@@ -521,11 +561,15 @@ const AdminDashboard = ({ setActivePage }) => {
   const handleAddDoctorSubmit = (e) => {
     e.preventDefault();
     if (!doctorForm.name || !doctorForm.specialty) return;
-    addDoctor(doctorForm);
+    addDoctor({
+      ...doctorForm,
+      image_url: resolveAvatar('doctor', doctorForm.gender, doctorForm.image_url)
+    });
     setIsAddDoctorModalOpen(false);
     setDoctorForm({
       name: '',
       specialty: '',
+      gender: 'Male',
       phone: '',
       address: '',
       department_id: 1,
@@ -535,7 +579,7 @@ const AdminDashboard = ({ setActivePage }) => {
       available_days: 'Sat, Mon, Wed',
       available_time: '05:00 PM - 09:00 PM',
       bio: '',
-      image_url: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
+      image_url: '',
       email: '',
       password: 'doctor123'
     });
@@ -544,15 +588,20 @@ const AdminDashboard = ({ setActivePage }) => {
   const handleAddLabSubmit = (e) => {
     e.preventDefault();
     if (!labForm.name) return;
-    addLabEmployee(labForm);
+    addLabEmployee({
+      ...labForm,
+      image_url: resolveAvatar('lab', labForm.gender, labForm.image_url)
+    });
     setIsAddLabModalOpen(false);
     setLabForm({
       name: '',
+      gender: 'Male',
       email: '',
       phone: '',
       address: '',
       specialization: 'Pathologist & Lab Technologist',
       department: 'Pathology & Diagnostic Lab',
+      image_url: '',
       password: 'lab123'
     });
   };
@@ -560,15 +609,20 @@ const AdminDashboard = ({ setActivePage }) => {
   const handleAddAccountsSubmit = (e) => {
     e.preventDefault();
     if (!accountsForm.name) return;
-    addAccountsStaff(accountsForm);
+    addAccountsStaff({
+      ...accountsForm,
+      image_url: resolveAvatar('accounts', accountsForm.gender, accountsForm.image_url)
+    });
     setIsAddAccountsModalOpen(false);
     setAccountsForm({
       name: '',
+      gender: 'Male',
       email: '',
       phone: '',
       address: '',
       designation: 'Accounts & Billing Officer',
       section: 'Hospital Billing & Cash Counter',
+      image_url: '',
       password: 'account123'
     });
   };
@@ -2548,6 +2602,46 @@ const AdminDashboard = ({ setActivePage }) => {
                                   </div>
                                 </div>
 
+                                {/* Gender & Optional Photo (Auto Male/Female Avatar if empty) */}
+                                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                                  <div className="flex items-center gap-3">
+                                    <img
+                                      src={resolveAvatar('doctor', doctorForm.gender, doctorForm.image_url)}
+                                      alt="Avatar preview"
+                                      className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
+                                    />
+                                    <div className="flex-1 grid grid-cols-2 gap-2">
+                                      <div>
+                                        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">{isBn ? 'লিঙ্গ (Gender)' : 'Gender'}</label>
+                                        <select
+                                          value={doctorForm.gender}
+                                          onChange={(e) => setDoctorForm({ ...doctorForm, gender: e.target.value })}
+                                          className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold"
+                                        >
+                                          <option value="Male">{isBn ? 'পুরুষ (Male)' : 'Male'}</option>
+                                          <option value="Female">{isBn ? 'মহিলা (Female)' : 'Female'}</option>
+                                        </select>
+                                      </div>
+                                      <div>
+                                        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">{isBn ? 'ছবি আপলোড (ঐচ্ছিক)' : 'Upload Photo (Optional)'}</label>
+                                        <input
+                                          type="file"
+                                          accept="image/*"
+                                          onChange={(e) => handleAvatarFileUpload(e, setDoctorForm)}
+                                          className="w-full text-[10px] text-slate-500 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-purple-100 file:text-purple-800 hover:file:bg-purple-200"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <input
+                                    type="url"
+                                    placeholder={isBn ? 'অথবা ছবির লিংক দিন (খালি রাখলে অটো অ্যাভাটার হবে)' : 'Or paste Image URL (leave blank for auto Male/Female avatar)'}
+                                    value={doctorForm.image_url}
+                                    onChange={(e) => setDoctorForm({ ...doctorForm, image_url: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-1.5 bg-white dark:bg-slate-800 text-[11px]"
+                                  />
+                                </div>
+
                                 <div className="flex gap-3 pt-3">
                                   <button
                                     type="submit"
@@ -2684,6 +2778,46 @@ const AdminDashboard = ({ setActivePage }) => {
                                   </div>
                                 </div>
 
+                                {/* Gender & Optional Photo for Lab Staff */}
+                                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                                  <div className="flex items-center gap-3">
+                                    <img
+                                      src={resolveAvatar('lab', labForm.gender, labForm.image_url)}
+                                      alt="Lab avatar preview"
+                                      className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
+                                    />
+                                    <div className="flex-1 grid grid-cols-2 gap-2">
+                                      <div>
+                                        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">{isBn ? 'লিঙ্গ (Gender)' : 'Gender'}</label>
+                                        <select
+                                          value={labForm.gender}
+                                          onChange={(e) => setLabForm({ ...labForm, gender: e.target.value })}
+                                          className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold"
+                                        >
+                                          <option value="Male">{isBn ? 'পুরুষ (Male)' : 'Male'}</option>
+                                          <option value="Female">{isBn ? 'মহিলা (Female)' : 'Female'}</option>
+                                        </select>
+                                      </div>
+                                      <div>
+                                        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">{isBn ? 'ছবি আপলোড (ঐচ্ছিক)' : 'Upload Photo (Optional)'}</label>
+                                        <input
+                                          type="file"
+                                          accept="image/*"
+                                          onChange={(e) => handleAvatarFileUpload(e, setLabForm)}
+                                          className="w-full text-[10px] text-slate-500 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-cyan-100 file:text-cyan-800 hover:file:bg-cyan-200"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <input
+                                    type="url"
+                                    placeholder={isBn ? 'অথবা ছবির লিংক দিন (খালি রাখলে অটো অ্যাভাটার হবে)' : 'Or paste Image URL (leave blank for auto Male/Female avatar)'}
+                                    value={labForm.image_url}
+                                    onChange={(e) => setLabForm({ ...labForm, image_url: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-1.5 bg-white dark:bg-slate-800 text-[11px]"
+                                  />
+                                </div>
+
                                 <div className="flex gap-3 pt-3">
                                   <button
                                     type="submit"
@@ -2818,6 +2952,46 @@ const AdminDashboard = ({ setActivePage }) => {
                                       className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                     />
                                   </div>
+                                </div>
+
+                                {/* Gender & Optional Photo for Account Staff */}
+                                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                                  <div className="flex items-center gap-3">
+                                    <img
+                                      src={resolveAvatar('accounts', accountsForm.gender, accountsForm.image_url)}
+                                      alt="Accounts avatar preview"
+                                      className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
+                                    />
+                                    <div className="flex-1 grid grid-cols-2 gap-2">
+                                      <div>
+                                        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">{isBn ? 'লিঙ্গ (Gender)' : 'Gender'}</label>
+                                        <select
+                                          value={accountsForm.gender}
+                                          onChange={(e) => setAccountsForm({ ...accountsForm, gender: e.target.value })}
+                                          className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold"
+                                        >
+                                          <option value="Male">{isBn ? 'পুরুষ (Male)' : 'Male'}</option>
+                                          <option value="Female">{isBn ? 'মহিলা (Female)' : 'Female'}</option>
+                                        </select>
+                                      </div>
+                                      <div>
+                                        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">{isBn ? 'ছবি আপলোড (ঐচ্ছিক)' : 'Upload Photo (Optional)'}</label>
+                                        <input
+                                          type="file"
+                                          accept="image/*"
+                                          onChange={(e) => handleAvatarFileUpload(e, setAccountsForm)}
+                                          className="w-full text-[10px] text-slate-500 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <input
+                                    type="url"
+                                    placeholder={isBn ? 'অথবা ছবির লিংক দিন (খালি রাখলে অটো অ্যাভাটার হবে)' : 'Or paste Image URL (leave blank for auto Male/Female avatar)'}
+                                    value={accountsForm.image_url}
+                                    onChange={(e) => setAccountsForm({ ...accountsForm, image_url: e.target.value })}
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-1.5 bg-white dark:bg-slate-800 text-[11px]"
+                                  />
                                 </div>
 
                                 <div className="flex gap-3 pt-3">

@@ -445,6 +445,10 @@ export const DataProvider = ({ children }) => {
       role: 'lab_staff',
       specialization: employeeData.specialization || 'Clinical Technologist',
       department: employeeData.department || 'Pathology & Diagnostic Lab',
+      gender: employeeData.gender || 'Male',
+      image_url: employeeData.image_url || (employeeData.gender === 'Female'
+        ? 'https://images.unsplash.com/photo-1594824813512-32b0c34a2618?auto=format&fit=crop&w=600&q=80'
+        : 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80'),
       joined_date: new Date().toISOString().split('T')[0],
       status: 'active'
     };
@@ -516,6 +520,10 @@ export const DataProvider = ({ children }) => {
       role: 'accountant',
       designation: staffData.designation || 'Accounts & Billing Officer',
       section: staffData.section || 'General Accounts & Cash Counter',
+      gender: staffData.gender || 'Male',
+      image_url: staffData.image_url || (staffData.gender === 'Female'
+        ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80'
+        : 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80'),
       joined_date: new Date().toISOString().split('T')[0],
       status: 'active'
     };
