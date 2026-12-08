@@ -357,27 +357,6 @@ const Login = ({ setActivePage }) => {
               DGHS Approved Platform
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={async () => {
-              setIdentifier('admin');
-              setPassword('admin123');
-              setErrorMsg('');
-              setLoading(true);
-              const res = await login('admin', 'admin123');
-              setLoading(false);
-              if (res.success) {
-                setActivePage('admin');
-              } else {
-                setErrorMsg(res.message || 'Login failed');
-              }
-            }}
-            className="w-full mt-4 py-2 px-3 bg-gradient-to-r from-slate-900 to-blue-950 text-white hover:from-slate-800 hover:to-blue-900 rounded-xl text-xs font-bold text-center transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg border border-slate-700/60"
-          >
-            <ShieldCheck className="w-4 h-4 text-cyan-400" />
-            <span>1-Click Admin Login (আইডি: admin | পাসওয়ার্ড: admin123)</span>
-          </button>
         </div>
 
         {/* ========================================================
@@ -544,20 +523,22 @@ const Login = ({ setActivePage }) => {
               </div>
             </form>
 
-            {/* Bottom New Patient Registration Link */}
-            <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-bn">
-                {isBn ? 'নতুন রোগী হিসেবে অ্যাকাউন্ট নেই?' : "Don't have a Patient Account?"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setActivePage('register')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-teal-500/30 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 font-bold transition-colors font-bn"
-              >
-                <span>{isBn ? 'নতুন পেশেন্ট আইডি (PID) তৈরি করুন' : 'Create Patient PID'}</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            {/* Bottom New Patient Registration Link (Only on Patient Login) */}
+            {loginCategory === 'patient' && (
+              <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-bn">
+                  {isBn ? 'নতুন রোগী হিসেবে অ্যাকাউন্ট নেই?' : "Don't have a Patient Account?"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActivePage('register')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-teal-500/30 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 font-bold transition-colors font-bn"
+                >
+                  <span>{isBn ? 'নতুন পেশেন্ট আইডি (PID) তৈরি করুন' : 'Create Patient PID'}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
 
           </div>
         </div>
