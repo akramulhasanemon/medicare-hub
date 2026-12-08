@@ -206,174 +206,16 @@ const Register = ({ setActivePage }) => {
             </p>
           </div>
 
-          {/* DUAL NOTIFICATION STATUS: SMS & EMAIL DISPATCH CARDS */}
-          <div className="space-y-3 text-left">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5 font-bn">
-                <Send className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Dispatched Notifications (প্রেরিত নোটিফিকেশন)</span>
-              </h3>
-              <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                Live Gateway Active
-              </span>
-            </div>
-
-            {/* 1. Mobile Phone SMS Card */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 hover:border-emerald-300 transition-all">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
-                    <Smartphone className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-slate-800 block">মোবাইল এসএমএস (SMS) নিশ্চিতকরণ</span>
-                    <span className="text-[11px] text-slate-500 font-mono">নম্বর: {registeredUser.phone || '017XXXXXXXX'}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {smsGatewayConfig.apiKey ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> Auto Cellular Active
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
-                      Queue Mode
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setShowSmsConfigModal(true)}
-                    className="p-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-[10px] font-bold flex items-center gap-1 transition-all"
-                    title="SMS Gateway API Key Setup"
-                  >
-                    <Key className="w-3 h-3 text-amber-600" />
-                    <span className="hidden sm:inline">Gateway Key</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleResendSMS}
-                    disabled={isResendingSms}
-                    className="p-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-600 text-[10px] font-bold flex items-center gap-1 transition-all"
-                    title="Resend SMS"
-                  >
-                    <RefreshCw className={`w-3 h-3 ${isResendingSms ? 'animate-spin text-emerald-600' : ''}`} />
-                    <span className="hidden sm:inline">Resend</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* SMS Message Bubble */}
-              <div className="bg-white border border-slate-200/80 p-3 rounded-xl text-slate-700 text-xs font-medium space-y-2 shadow-inner">
-                <div className="flex items-center justify-between text-[10px] text-slate-400 font-semibold border-b border-slate-100 pb-1">
-                  <span>Sender: MEDIHUB-SMS</span>
-                  <span>Just now</span>
-                </div>
-                <p className="text-slate-700 text-[11px] leading-relaxed">
-                  {smsContent}
-                </p>
-
-                {/* 1-Click Mobile Actions */}
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                  <a
-                    href={getMobileSmsUrl(registeredUser)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-3 rounded-xl text-[11px] transition-all shadow-sm"
-                  >
-                    <Smartphone className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>Open in Mobile SMS App</span>
-                  </a>
-
-                  <a
-                    href={getWhatsAppShareUrl(registeredUser)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-[11px] transition-all shadow-sm"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5 text-white" />
-                    <span>Send to WhatsApp</span>
-                    <ExternalLink className="w-3 h-3 opacity-80" />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. Official Email Card with Real Gmail Integration */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 hover:border-red-300 transition-all">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 bg-red-100 text-red-700 rounded-xl">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-slate-800 block">অফিসিয়াল ইমেইল (Gmail) নোটিফিকেশন</span>
-                    <span className="text-[11px] text-slate-500 font-mono">প্রেরিত: {registeredUser.email}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> Sent to Inbox
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleResendEmail}
-                    disabled={isResendingEmail}
-                    className="p-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-600 text-[10px] font-bold flex items-center gap-1 transition-all"
-                    title="Resend Email"
-                  >
-                    <RefreshCw className={`w-3 h-3 ${isResendingEmail ? 'animate-spin text-red-600' : ''}`} />
-                    <span className="hidden sm:inline">Resend</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Email Summary & 1-Click Gmail Action Bar */}
-              <div className="bg-white border border-slate-200/80 p-3 rounded-xl text-slate-700 text-xs font-medium space-y-2.5 shadow-inner">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Subject Line:</span>
-                    <p className="text-slate-800 font-semibold text-xs">{emailData.subject}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowEmailModal(true)}
-                    className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl border border-slate-200 transition-all text-xs flex items-center gap-1.5 shrink-0"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>View Letterhead</span>
-                  </button>
-                </div>
-
-                {/* 1-Click Real Gmail Direct Launch Button */}
-                <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <a
-                    href={getGmailComposeUrl(registeredUser)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition-all text-xs"
-                  >
-                    <Mail className="w-4 h-4" />
-                    <span>Open in Gmail (সরাসরি জিমেইলে পাঠান ও দেখুন)</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-                  </a>
-
-                  <a
-                    href={getMailtoUrl(registeredUser)}
-                    className="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-3 rounded-xl border border-slate-200 transition-all text-xs shrink-0"
-                    title="Open native mail client"
-                  >
-                    <span>Mail App</span>
-                    <ExternalLink className="w-3 h-3 text-slate-400" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Action Buttons: Explicit login required */}
+          {/* Clean Action Buttons: Explicit login required */}
           <div className="space-y-3 pt-2">
-            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 flex items-center gap-2.5">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 flex items-center gap-3 text-left">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
               <span>
-                আপনার পেশেন্ট আইডি <strong>{registeredUser.patient_id}</strong> তৈরি সম্পন্ন হয়েছে! এবার নিচের বাটনে ক্লিক করে আপনার আইডি ও পাসওয়ার্ড দিয়ে পোর্টালে লগইন করুন।
+                {isBn ? (
+                  <>আপনার পেশেন্ট আইডি <strong>{registeredUser.patient_id}</strong> তৈরি সম্পন্ন হয়েছে এবং আপনার ইমেইলে (<strong>{registeredUser.email}</strong>) পাঠানো হয়েছে! এবার নিচের বাটনে ক্লিক করে লগইন করুন।</>
+                ) : (
+                  <>Your Patient ID <strong>{registeredUser.patient_id}</strong> has been created and sent to <strong>{registeredUser.email}</strong>! Click below to sign in to your portal.</>
+                )}
               </span>
             </div>
 
@@ -382,7 +224,11 @@ const Register = ({ setActivePage }) => {
               className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-cyan-600/25 transition-all text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95"
             >
               <LogIn className="w-4 h-4" />
-              <span>Sign In with ID: {registeredUser.patient_id} (লগইন পেজে যান)</span>
+              <span>
+                {isBn
+                  ? `আইডি দিয়ে লগইন করুন: ${registeredUser.patient_id}`
+                  : `Sign In with ID: ${registeredUser.patient_id}`}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
