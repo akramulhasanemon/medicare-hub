@@ -321,6 +321,9 @@ ShasthoPulse / MediCare Hub Security Team`;
             to_email: email,
             to_name: name,
             email: email,
+            user_email: email,
+            recipient: email,
+            reply_to: email,
             name: name,
             user_id: id,
             otp_code: otpCode,
@@ -359,22 +362,24 @@ ShasthoPulse / MediCare Hub Security Team`;
     console.log('Local PHP SMS daemon offline, logging reset SMS locally');
   }
 
-  // 2. Automatic Web Mail Relay
-  try {
-    const res = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key: '0cb0bb0e-6f81-4322-8349-f53e3df6a1f8',
-        name: `ShasthoPulse Security (${name})`,
-        email,
-        subject,
-        message: bodyText
-      })
-    });
-    if (res.ok) apiDelivered = true;
-  } catch (err) {
-    console.log('Password reset email relay skipped, logged locally:', err);
+  // 2. Automatic Web Mail Relay (only as fallback if EmailJS/SMTP didn't deliver)
+  if (!smtpDelivered) {
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: '0cb0bb0e-6f81-4322-8349-f53e3df6a1f8',
+          name: `ShasthoPulse Security (${name})`,
+          email,
+          subject,
+          message: bodyText
+        })
+      });
+      if (res.ok) apiDelivered = true;
+    } catch (err) {
+      console.log('Password reset email relay skipped, logged locally:', err);
+    }
   }
 
   const timestamp = new Date().toISOString();
