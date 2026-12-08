@@ -450,7 +450,7 @@ export const AuthProvider = ({ children }) => {
     };
   };
 
-  const requestPasswordReset = async (identifierOrEmail) => {
+  const requestPasswordReset = async (identifierOrEmail, expectedCategory = null) => {
     const raw = String(identifierOrEmail || '').trim();
     if (!raw) {
       return { success: false, message: 'Please enter your User ID or Email address.' };
@@ -488,6 +488,20 @@ export const AuthProvider = ({ children }) => {
       return {
         success: false,
         message: 'No account found with that User ID or Email address.'
+      };
+    }
+
+    const resolvedRole = found.role || (found.doctor_code ? 'doctor' : found.employee_code ? 'lab_staff' : found.account_code ? 'accountant' : 'patient');
+    if (expectedCategory === 'patient' && resolvedRole !== 'patient') {
+      return {
+        success: false,
+        message: 'Patient Login mode allows password reset for Patient accounts only. Please select "Other Login (Staff & Admin)".'
+      };
+    }
+    if (expectedCategory === 'other' && resolvedRole === 'patient') {
+      return {
+        success: false,
+        message: 'Other Login mode is for Staff & Admin only. Please select "Patient Login" to reset a Patient password.'
       };
     }
 

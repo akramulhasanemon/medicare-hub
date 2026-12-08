@@ -66,7 +66,7 @@ const Login = ({ setActivePage }) => {
     e.preventDefault();
     setForgotError('');
     setForgotLoading(true);
-    const res = await requestPasswordReset(forgotInput);
+    const res = await requestPasswordReset(forgotInput, loginCategory);
     setForgotLoading(false);
     if (res.success) {
       setForgotMeta(res);
@@ -598,9 +598,23 @@ const Login = ({ setActivePage }) => {
 
               {forgotStep === 'request' && (
                 <form onSubmit={handleSendResetCode} className="space-y-4 text-xs">
+                  <div className={`px-3 py-2 rounded-xl border text-[11px] font-bold flex items-center gap-2 ${
+                    loginCategory === 'patient'
+                      ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-300'
+                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                  }`}>
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span>
+                      {loginCategory === 'patient'
+                        ? (isBn ? 'শুধুমাত্র রোগী (Patient) অ্যাকাউন্টের পাসওয়ার্ড রিসেট' : 'Patient Account Password Reset Only')
+                        : (isBn ? 'শুধুমাত্র স্টাফ ও অ্যাডমিন (Other) অ্যাকাউন্টের পাসওয়ার্ড রিসেট' : 'Staff & Admin Account Password Reset Only')}
+                    </span>
+                  </div>
                   <div>
                     <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                      {isBn ? 'আপনার ইউজার আইডি বা নিবন্ধিত ইমেইল *' : 'Enter User ID or Registered Email *'}
+                      {loginCategory === 'patient'
+                        ? (isBn ? 'রোগীর আইডি বা নিবন্ধিত ইমেইল *' : 'Enter Patient ID or Registered Email *')
+                        : (isBn ? 'স্টাফ/অ্যাডমিন আইডি বা নিবন্ধিত ইমেইল *' : 'Enter Staff/Admin ID or Registered Email *')}
                     </label>
                     <input
                       type="text"
@@ -608,7 +622,11 @@ const Login = ({ setActivePage }) => {
                       autoFocus
                       value={forgotInput}
                       onChange={(e) => setForgotInput(e.target.value)}
-                      placeholder={isBn ? 'যেমন: P01, P15 অথবা name@gmail.com' : 'e.g. P01, P15 or name@gmail.com'}
+                      placeholder={
+                        loginCategory === 'patient'
+                          ? (isBn ? 'যেমন: P01, P15 অথবা name@gmail.com' : 'e.g. P01, P15 or name@gmail.com')
+                          : (isBn ? 'যেমন: D101, L101, A101 বা staff@gmail.com' : 'e.g. D101, L101, A101 or staff@gmail.com')
+                      }
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
