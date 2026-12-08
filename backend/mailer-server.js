@@ -22,6 +22,24 @@ if (fs.existsSync(envPath)) {
 const PORT = process.env.MAILER_PORT || 5000;
 const GMAIL_USER = process.env.GMAIL_USER || '';
 const GMAIL_APP_PASSWORD = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+const SYNC_DIR = path.join(__dirname, 'data');
+const SYNC_FILE = path.join(SYNC_DIR, 'hospital-state.json');
+
+const readSyncState = () => {
+  try {
+    if (fs.existsSync(SYNC_FILE)) {
+      return JSON.parse(fs.readFileSync(SYNC_FILE, 'utf8') || '{}');
+    }
+  } catch (e) {}
+  return {};
+};
+
+const writeSyncState = (state) => {
+  try {
+    if (!fs.existsSync(SYNC_DIR)) fs.mkdirSync(SYNC_DIR, { recursive: true });
+    fs.writeFileSync(SYNC_FILE, JSON.stringify(state, null, 2), 'utf8');
+  } catch (e) {}
+};
 
 const sendJson = (res, statusCode, payload) => {
   res.writeHead(statusCode, {
@@ -48,6 +66,32 @@ const server = http.createServer((req, res) => {
       status: 'ok',
       configured: Boolean(GMAIL_USER && GMAIL_APP_PASSWORD && !GMAIL_USER.includes('your-gmail'))
     });
+  }
+
+  if (req.method === 'GET' && req.url === '/api/sync') {
+    return sendJson(res, 200, { status: 'ok', data: readSyncState() });
+  }
+
+  if (req.method === 'POST' && req.url === '/api/sync') {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const incoming = JSON.parse(body || '{}');
+        const current = readSyncState();
+        const merged = { ...current };
+        Object.keys(incoming).forEach((k) => {
+          if (incoming[k] !== undefined && incoming[k] !== null && incoming[k] !== '') {
+            merged[k] = incoming[k];
+          }
+        });
+        writeSyncState(merged);
+        return sendJson(res, 200, { status: 'ok', data: merged });
+      } catch (err) {
+        return sendJson(res, 400, { status: 'error', message: err.message });
+      }
+    });
+    return;
   }
 
   if (req.method === 'POST' && req.url === '/api/send-otp') {
