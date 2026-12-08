@@ -623,14 +623,15 @@ export const DataProvider = ({ children }) => {
   const clearCart = () => setCart([]);
 
   const placePharmacyOrder = (orderData) => {
+    const itemsSubtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const newOrder = {
       id: `PHARM-${Date.now().toString().slice(-4)}`,
-      customer_name: orderData.customer_name,
-      customer_phone: orderData.customer_phone,
-      delivery_address: orderData.delivery_address,
+      customer_name: orderData.customer_name || orderData.name || 'Customer',
+      customer_phone: orderData.customer_phone || orderData.phone || '',
+      delivery_address: orderData.delivery_address || orderData.address || '',
       items: [...cart],
-      total_amount: cart.reduce((sum, item) => sum + item.price * item.qty, 0),
-      payment_method: orderData.payment_method || 'Cash on Delivery',
+      total_amount: orderData.total_amount ?? orderData.totalAmount ?? (itemsSubtotal + (cart.length > 0 ? 50 : 0)),
+      payment_method: orderData.payment_method || orderData.paymentMethod || 'Cash on Delivery',
       status: 'Processing',
       created_at: new Date().toISOString()
     };

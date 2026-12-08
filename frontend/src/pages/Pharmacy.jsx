@@ -64,7 +64,13 @@ const Pharmacy = ({ setActivePage }) => {
   const handleCheckoutSubmit = (e) => {
     e.preventDefault();
     if (!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address) return;
-    const res = placePharmacyOrder(checkoutForm);
+    const res = placePharmacyOrder({
+      customer_name: checkoutForm.name,
+      customer_phone: checkoutForm.phone,
+      delivery_address: checkoutForm.address,
+      payment_method: checkoutForm.paymentMethod,
+      total_amount: grandTotal
+    });
     if (res.success) {
       setOrderSuccess(res.order);
       setIsCheckoutOpen(false);
@@ -374,15 +380,15 @@ const Pharmacy = ({ setActivePage }) => {
             <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-left text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-slate-500">Receiver:</span>
-                <span className="font-bold text-slate-800">{orderSuccess.customer_name}</span>
+                <span className="font-bold text-slate-800">{orderSuccess.customer_name || orderSuccess.name}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Total Amount:</span>
-                <span className="font-bold text-emerald-700">৳ {orderSuccess.totalAmount}</span>
+                <span className="font-bold text-emerald-700">৳ {orderSuccess.total_amount ?? orderSuccess.totalAmount}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Payment:</span>
-                <span className="font-bold text-slate-800">{orderSuccess.paymentMethod}</span>
+                <span className="font-bold text-slate-800">{orderSuccess.payment_method || orderSuccess.paymentMethod}</span>
               </div>
             </div>
             <button
