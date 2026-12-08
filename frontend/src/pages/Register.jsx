@@ -443,16 +443,23 @@ const Register = ({ setActivePage }) => {
             </div>
             <div>
               <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Account Type: <strong>Patient (পেশেন্ট অ্যাকাউন্ট)</strong></span>
-                <span className="text-[10px] font-mono text-teal-800 dark:text-teal-300 bg-teal-100 dark:bg-teal-950 px-2 py-0.5 rounded font-bold">Auto ID: P01+</span>
+                <span>
+                  {isBn ? 'অ্যাকাউন্টের ধরন: ' : 'Account Type: '}
+                  <strong>{isBn ? 'পেশেন্ট অ্যাকাউন্ট' : 'Patient Account'}</strong>
+                </span>
+                <span className="text-[10px] font-mono text-teal-800 dark:text-teal-300 bg-teal-100 dark:bg-teal-950 px-2 py-0.5 rounded font-bold">
+                  {isBn ? 'অটো আইডি: P01+' : 'Auto ID: P01+'}
+                </span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 font-bn">
-                নিবন্ধন সম্পন্ন হলে স্বয়ংক্রিয়ভাবে আপনার ইউনিক পেশেন্ট আইডি তৈরি হবে এবং পরবর্তীতে সাইন ইন করতে এই আইডি প্রয়োজন হবে।
+                {isBn
+                  ? 'নিবন্ধন সম্পন্ন হলে স্বয়ংক্রিয়ভাবে আপনার ইউনিক পেশেন্ট আইডি তৈরি হবে এবং পরবর্তীতে সাইন ইন করতে এই আইডি প্রয়োজন হবে।'
+                  : 'Once registration is completed, your unique Patient ID will be generated automatically and used for signing in.'}
               </p>
             </div>
           </div>
           <span className="px-3 py-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 rounded-full text-[10px] font-black border border-emerald-200 dark:border-emerald-800 shrink-0">
-            ✓ Patient Only
+            {isBn ? '✓ শুধুমাত্র রোগী' : '✓ Patient Only'}
           </span>
         </div>
 
