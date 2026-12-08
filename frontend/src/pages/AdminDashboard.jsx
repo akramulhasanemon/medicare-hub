@@ -1880,10 +1880,18 @@ const AdminDashboard = ({ setActivePage }) => {
         {activeTab === 'accounts_section' && (
           <div className="space-y-6">
 
-            {/* TOP FINANCIAL METRICS OVERVIEW */}
+            {/* TOP FINANCIAL METRICS OVERVIEW (Interactive Cards) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-3xl shadow-sm space-y-1">
-                <div className="flex items-center justify-between opacity-80 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountsFilterStaff('ALL');
+                  setAccountsSearchQuery('');
+                  document.getElementById('accounts-cashier-breakdown')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white p-5 rounded-3xl shadow-sm hover:shadow-lg transition-all text-left space-y-1 cursor-pointer active:scale-[0.99]"
+              >
+                <div className="flex items-center justify-between opacity-85 text-xs font-semibold">
                   <span>{isBn ? 'মোট আদায়কৃত রাজস্ব' : 'Total Invoiced Revenue'}</span>
                   <DollarSign className="w-5 h-5" />
                 </div>
@@ -1891,11 +1899,19 @@ const AdminDashboard = ({ setActivePage }) => {
                   ৳ {grandAccountsRevenue.toLocaleString()}
                 </div>
                 <p className="text-[11px] text-emerald-100">
-                  {isBn ? 'হাসপাতালের সকল ক্যাশিয়ার কাউন্টারের সর্বমোট সংগ্রহ' : 'Total collection across all hospital cashier counters'}
+                  {isBn ? 'ক্যাশিয়ার সংগ্রহ দেখতে ক্লিক করুন →' : 'Click to view cashier breakdown →'}
                 </p>
-              </div>
+              </button>
 
-              <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountsFilterStaff('ALL');
+                  setAccountsSearchQuery('');
+                  document.getElementById('accounts-vouchers-ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="bg-white hover:bg-emerald-50/40 p-5 rounded-3xl border border-slate-200/80 hover:border-emerald-300 shadow-sm hover:shadow-md transition-all text-left space-y-1 cursor-pointer active:scale-[0.99]"
+              >
                 <div className="flex items-center justify-between text-slate-400 text-xs font-semibold">
                   <span>{isBn ? 'মোট ইস্যুকৃত ভাউচার' : 'Total Vouchers Issued'}</span>
                   <Receipt className="w-5 h-5 text-emerald-600" />
@@ -1903,12 +1919,16 @@ const AdminDashboard = ({ setActivePage }) => {
                 <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">
                   {allInvoices.length}
                 </div>
-                <p className="text-[11px] text-slate-500">
-                  {isBn ? 'সকল পেইড মানি রিসিপ্ট ও ক্যাশ ভাউচার সংখ্যা' : 'Total paid money receipts and cash vouchers'}
+                <p className="text-[11px] text-emerald-700 font-semibold">
+                  {isBn ? 'সকল ভাউচার লেজার দেখতে ক্লিক করুন →' : 'Click to open all vouchers ledger →'}
                 </p>
-              </div>
+              </button>
 
-              <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab('account_employees')}
+                className="bg-white hover:bg-emerald-50/40 p-5 rounded-3xl border border-slate-200/80 hover:border-emerald-300 shadow-sm hover:shadow-md transition-all text-left space-y-1 cursor-pointer active:scale-[0.99]"
+              >
                 <div className="flex items-center justify-between text-slate-400 text-xs font-semibold">
                   <span>{isBn ? 'সক্রিয় বিলিং কাউন্টার' : 'Active Billing Counters'}</span>
                   <Landmark className="w-5 h-5 text-emerald-600" />
@@ -1916,14 +1936,14 @@ const AdminDashboard = ({ setActivePage }) => {
                 <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">
                   {staffCollectionList.length}
                 </div>
-                <p className="text-[11px] text-slate-500">
-                  {isBn ? 'নিবন্ধিত হিসাব ও বিলিং কর্মকর্তা আইডি (A101+)' : 'Registered accounts & billing officer IDs (A101+)'}
+                <p className="text-[11px] text-emerald-700 font-semibold">
+                  {isBn ? 'হিসাব কর্মকর্তাদের তালিকা দেখুন (A101+) →' : 'Click to manage billing officers (A101+) →'}
                 </p>
-              </div>
+              </button>
             </div>
 
             {/* SECTION 1: CASHIER ACCOUNT BREAKDOWN */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+            <div id="accounts-cashier-breakdown" className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -2014,7 +2034,7 @@ const AdminDashboard = ({ setActivePage }) => {
             </div>
 
             {/* SECTION 2: VOUCHERS / INVOICES AUDIT LEDGER */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+            <div id="accounts-vouchers-ledger" className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
