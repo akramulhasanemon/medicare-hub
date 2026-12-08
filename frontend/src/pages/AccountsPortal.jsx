@@ -78,6 +78,7 @@ const AccountsPortal = ({ setActivePage }) => {
   }
 
   const [activeTab, setActiveTab] = useState('billing'); // 'billing' | 'ledger' | 'patient-statement' | 'closing' | 'profile'
+  const [ledgerScope, setLedgerScope] = useState('recent'); // 'recent' | 'archive'
   const [searchTerm, setSearchTerm] = useState('');
   const [patientLookupId, setPatientLookupId] = useState('P01');
   const [viewingInvoice, setViewingInvoice] = useState(null);
@@ -544,12 +545,15 @@ const AccountsPortal = ({ setActivePage }) => {
     return /test|cbc|creatinin|blood|profile|lipid|sugar|glucose|ecg|echo|panel|investigation|urine|electrolytes|lft|kft|hba1c|thyroid|serum|x-ray|ultrasound/i.test(d);
   };
 
-  // Auto-load Prescribed Items for this patient
+  // Auto-load Latest Prescribed Items for this patient
   const handleAutoLoadPrescribedServices = () => {
-    const patRx = prescriptions.find(p => 
-      (p.patient_id && p.patient_id.toUpperCase() === patientId.toUpperCase()) ||
-      (p.patient_name && p.patient_name.toLowerCase() === patientName.toLowerCase())
-    );
+    const matchingRxList = [...(prescriptions || [])]
+      .filter(p =>
+        (p.patient_id && p.patient_id.toUpperCase() === patientId.toUpperCase()) ||
+        (p.patient_name && p.patient_name.toLowerCase() === patientName.toLowerCase())
+      )
+      .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+    const patRx = matchingRxList[0];
 
     const newItems = [];
     if (patRx) {
@@ -696,7 +700,16 @@ const AccountsPortal = ({ setActivePage }) => {
     setDiscountPercent(0);
   };
 
-  const filteredInvoices = invoices.filter(inv =>
+  const sortedInvoices = [...invoices].sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+  const LEDGER_RECENT_LIMIT = 8;
+  const recentInvoices = sortedInvoices.slice(0, LEDGER_RECENT_LIMIT);
+  const archiveInvoices = sortedInvoices.slice(LEDGER_RECENT_LIMIT);
+
+  const baseLedgerInvoices = searchTerm.trim()
+    ? sortedInvoices
+    : (ledgerScope === 'recent' ? recentInvoices : archiveInvoices);
+
+  const filteredInvoices = baseLedgerInvoices.filter(inv =>
     inv.patient_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     inv.invoice_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (inv.patient_id && inv.patient_id.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -1667,15 +1680,44 @@ const AccountsPortal = ({ setActivePage }) => {
                 <p className="text-xs text-slate-500">Official cash receipts and financial transactions log</p>
               </div>
 
-              <div className="relative w-full sm:w-72">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="Search invoice #, patient, ID..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                {!searchTerm.trim() && (
+                  <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setLedgerScope('recent')}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                        ledgerScope === 'recent'
+                          ? 'bg-emerald-700 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {isBn ? `সাম্প্রতিক (${recentInvoices.length})` : `Recent (${recentInvoices.length})`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLedgerScope('archive')}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                        ledgerScope === 'archive'
+                          ? 'bg-slate-800 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {isBn ? `আর্কাইভ (${archiveInvoices.length})` : `Archive (${archiveInvoices.length})`}
+                    </button>
+                  </div>
+                )}
+
+                <div className="relative w-full sm:w-72">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search invoice #, patient, ID..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
               </div>
             </div>
 

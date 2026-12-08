@@ -63,6 +63,7 @@ const LabPortal = ({ setActivePage }) => {
   }
 
   const [activeTab, setActiveTab] = useState('requests'); // 'requests' | 'reports' | 'patient-lookup' | 'equipment' | 'profile'
+  const [requestScope, setRequestScope] = useState('recent'); // 'recent' | 'archive'
   const [searchTerm, setSearchTerm] = useState('');
   const [reportSearchTerm, setReportSearchTerm] = useState('');
   const [patientSearchId, setPatientSearchId] = useState('P01');
@@ -165,22 +166,43 @@ const LabPortal = ({ setActivePage }) => {
   const isReportSubmitted = (booking) => {
     if (!booking) return false;
     if (booking.status === 'Completed') return true;
-    return labReports.some(r => 
-      (r.booking_id && String(r.booking_id) === String(booking.id)) ||
-      (booking.test_number && r.test_number && String(r.test_number) === String(booking.test_number)) ||
-      (r.patient_id === booking.patient_id && (r.test_name === booking.package_name || r.test_name === booking.test_name))
-    );
+    return labReports.some(r => {
+      if (r.booking_id && String(r.booking_id) === String(booking.id)) return true;
+      if (booking.test_number && r.test_number) {
+        return String(r.test_number) === String(booking.test_number);
+      }
+      // Only fall back to name matching when report lacks a specific test_number/booking_id
+      if (!r.test_number && !r.booking_id) {
+        return r.patient_id === booking.patient_id && (r.test_name === booking.package_name || r.test_name === booking.test_name);
+      }
+      return false;
+    });
   };
 
   // Only ACTIVE tests in Requests queue (Awaiting sample collection or entering findings)
-  // Completed/submitted tests are moved strictly to Verified Reports Archive
-  const activeLabBookings = accountsPaidBookings.filter(b => !isReportSubmitted(b));
+  // Sorted latest-first so newly billed tests always appear at the top
+  const activeLabBookings = [...accountsPaidBookings]
+    .filter(b => !isReportSubmitted(b))
+    .sort((a, b) => {
+      const numA = parseInt(a.test_number || 0, 10) || 0;
+      const numB = parseInt(b.test_number || 0, 10) || 0;
+      if (numA !== numB) return numB - numA;
+      return String(b.id).localeCompare(String(a.id));
+    });
+
+  const RECENT_LIMIT = 5;
+  const recentActiveBookings = activeLabBookings.slice(0, RECENT_LIMIT);
+  const archiveActiveBookings = activeLabBookings.slice(RECENT_LIMIT);
 
   const pendingSamples = activeLabBookings.filter(b => b.status === 'Pending');
   const confirmedSamples = activeLabBookings.filter(b => b.status === 'Confirmed');
   const completedSamples = labReports;
 
-  const filteredBookings = activeLabBookings.filter(b => {
+  const baseBookingsForScope = searchTerm.trim()
+    ? activeLabBookings
+    : (requestScope === 'recent' ? recentActiveBookings : archiveActiveBookings);
+
+  const filteredBookings = baseBookingsForScope.filter(b => {
     if (!searchTerm.trim()) return true;
     const q = searchTerm.toLowerCase().trim();
     return (
@@ -690,34 +712,65 @@ const LabPortal = ({ setActivePage }) => {
               </div>
             </div>
 
-            {/* Quick Select Patient / Test Number Chips for Active Tests */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
-              <span className="text-slate-400 font-bold text-[10px] uppercase">Quick Filter Patient / Test:</span>
-              {Array.from(new Set(activeLabBookings.map(b => b.patient_id).filter(Boolean))).map(pid => {
-                const sampleBooking = activeLabBookings.find(b => b.patient_id === pid);
-                return (
+            {/* Recent vs Older Archive Toggle & Quick Select Patient Chips (Recent Only) */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-slate-400 font-bold text-[10px] uppercase">
+                  {isBn ? 'সাম্প্রতিক রোগী:' : 'Recent Patients:'}
+                </span>
+                {Array.from(new Set(recentActiveBookings.map(b => b.patient_id).filter(Boolean))).map(pid => {
+                  const sampleBooking = recentActiveBookings.find(b => b.patient_id === pid);
+                  return (
+                    <button
+                      key={pid}
+                      type="button"
+                      onClick={() => setSearchTerm(pid)}
+                      className={`px-2.5 py-0.5 rounded-lg font-mono font-bold text-[11px] border transition-all ${
+                        searchTerm.toUpperCase() === pid.toUpperCase()
+                          ? 'bg-blue-700 text-white border-blue-700 shadow-sm'
+                          : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200'
+                      }`}
+                    >
+                      {pid} ({sampleBooking?.patient_name?.split(' ')[0]})
+                    </button>
+                  );
+                })}
+                {searchTerm && (
                   <button
-                    key={pid}
                     type="button"
-                    onClick={() => setSearchTerm(pid)}
-                    className={`px-2.5 py-0.5 rounded-lg font-mono font-bold text-[11px] border transition-all ${
-                      searchTerm.toUpperCase() === pid.toUpperCase()
-                        ? 'bg-blue-700 text-white border-blue-700 shadow-sm'
-                        : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200'
+                    onClick={() => setSearchTerm('')}
+                    className="text-[11px] font-bold text-rose-600 hover:underline px-1"
+                  >
+                    Clear Filter
+                  </button>
+                )}
+              </div>
+
+              {!searchTerm.trim() && (
+                <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 self-start sm:self-auto shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setRequestScope('recent')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                      requestScope === 'recent'
+                        ? 'bg-blue-700 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    {pid} ({sampleBooking?.patient_name?.split(' ')[0]})
+                    {isBn ? `সাম্প্রতিক (${recentActiveBookings.length})` : `Recent (${recentActiveBookings.length})`}
                   </button>
-                );
-              })}
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm('')}
-                  className="text-[11px] font-bold text-rose-600 hover:underline px-1"
-                >
-                  Clear Filter
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setRequestScope('archive')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                      requestScope === 'archive'
+                        ? 'bg-slate-800 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {isBn ? `আর্কাইভ (${archiveActiveBookings.length})` : `Older Archive (${archiveActiveBookings.length})`}
+                  </button>
+                </div>
               )}
             </div>
 
