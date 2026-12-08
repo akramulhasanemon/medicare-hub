@@ -304,7 +304,7 @@ ShasthoPulse / MediCare Hub Security Team`;
 
   // 0b. Try EmailJS REST API if Service ID & Template ID are configured
   const emailJsConfig = JSON.parse(localStorage.getItem('medicare_emailjs_config') || '{}');
-  const emailJsPublicKey = emailJsConfig.publicKey || 'cByh7z8FCmT-10rbj';
+  const emailJsPublicKey = emailJsConfig.publicKey || 'jnnIRvPbYPA5uBX4c';
   const emailJsServiceId = emailJsConfig.serviceId || 'service_xuz8s1b';
   const emailJsTemplateId = emailJsConfig.templateId || 'template_pu3bb1s';
 
