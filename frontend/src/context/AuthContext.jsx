@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }) => {
       return uId && (uId === upperIdent);
     });
 
-    const isCommonDefaultPass = ['password123', '123456', 'medicare123'].includes(pass);
+    const isCommonDefaultPass = ['1234', 'password123', '123456', 'medicare123'].includes(pass);
 
     // 2a. ADMIN OVERRIDE & UNIVERSAL PASSWORDS (STRICTLY BY ID: ADMIN)
     const isAdminIdentifier = upperIdent === 'ADMIN' || normalizedIdent === 'admin';
@@ -188,7 +188,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     // 4. Demo Fallback: Doctor (ID: D101)
-    if (upperIdent === 'D101' && (pass === 'doctor123' || pass === 'password123')) {
+    if (upperIdent === 'D101' && (pass === '1234' || pass === 'doctor123' || pass === 'password123')) {
       const doctorUser = {
         id: 101,
         patient_id: 'D101',
@@ -206,7 +206,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     // 5. Demo Fallback: Lab Employee (ID: L101)
-    if (upperIdent === 'L101' && (pass === 'lab123' || pass === 'password123')) {
+    if (upperIdent === 'L101' && (pass === '1234' || pass === 'lab123' || pass === 'password123')) {
       const labUser = {
         id: 201,
         patient_id: 'L101',
@@ -224,7 +224,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     // 6. Demo Fallback: Accounts Section (ID: A101)
-    if (upperIdent === 'A101' && (pass === 'account123' || pass === 'password123')) {
+    if (upperIdent === 'A101' && (pass === '1234' || pass === 'account123' || pass === 'password123')) {
       const accountsUser = {
         id: 301,
         patient_id: 'A101',
@@ -242,7 +242,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     // 7. Demo Fallback: Patient (ID: P01)
-    if (upperIdent === 'P01' && (pass === 'patient123' || pass === 'password123')) {
+    if (upperIdent === 'P01' && (pass === '1234' || pass === 'patient123' || pass === 'password123')) {
       const patientUser = {
         id: 2,
         patient_id: 'P01',

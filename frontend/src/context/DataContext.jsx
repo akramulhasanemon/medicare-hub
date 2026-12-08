@@ -389,7 +389,7 @@ export const DataProvider = ({ children }) => {
       phone: newDoctor.phone,
       address: newDoctor.address,
       role: 'doctor',
-      password: doctorData.password || 'doctor123'
+      password: doctorData.password || '1234'
     };
     const registeredUsers = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
     registeredUsers.push(doctorUser);
@@ -464,7 +464,7 @@ export const DataProvider = ({ children }) => {
       phone: newEmployee.phone,
       address: newEmployee.address,
       role: 'lab_staff',
-      password: employeeData.password || 'lab123'
+      password: employeeData.password || '1234'
     };
     const registeredUsers = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
     registeredUsers.push(labUser);
@@ -539,7 +539,7 @@ export const DataProvider = ({ children }) => {
       phone: newStaff.phone,
       address: newStaff.address,
       role: 'accountant',
-      password: staffData.password || 'account123'
+      password: staffData.password || '1234'
     };
     const registeredUsers = JSON.parse(localStorage.getItem('medicare_registered_users') || '[]');
     registeredUsers.push(accountsUser);

@@ -288,7 +288,7 @@ const AdminDashboard = ({ setActivePage }) => {
     address: 'Dhaka, Bangladesh',
     blood_group: 'A+',
     gender: 'Male',
-    password: 'password123'
+    password: '1234'
   });
 
   const handleAddPatientSubmit = (e) => {
@@ -306,7 +306,7 @@ const AdminDashboard = ({ setActivePage }) => {
       gender: patientForm.gender || 'Male',
       created_at: new Date().toISOString().split('T')[0],
       role: 'patient',
-      password: patientForm.password || 'password123'
+      password: patientForm.password || '1234'
     };
 
     const updated = [newPatient, ...patientsList];
@@ -327,7 +327,7 @@ const AdminDashboard = ({ setActivePage }) => {
       address: 'Dhaka, Bangladesh',
       blood_group: 'A+',
       gender: 'Male',
-      password: 'password123'
+      password: '1234'
     });
   };
 
@@ -403,7 +403,7 @@ const AdminDashboard = ({ setActivePage }) => {
     bio: '',
     image_url: '',
     email: '',
-    password: 'doctor123'
+    password: '1234'
   });
 
   const [labForm, setLabForm] = useState({
@@ -415,7 +415,7 @@ const AdminDashboard = ({ setActivePage }) => {
     specialization: 'Pathologist & Lab Technologist',
     department: 'Pathology & Diagnostic Lab',
     image_url: '',
-    password: 'lab123'
+    password: '1234'
   });
 
   const [accountsForm, setAccountsForm] = useState({
@@ -427,7 +427,7 @@ const AdminDashboard = ({ setActivePage }) => {
     designation: 'Accounts & Billing Officer',
     section: 'Hospital Billing & Cash Counter',
     image_url: '',
-    password: 'account123'
+    password: '1234'
   });
 
   // Calculate Metrics
@@ -581,7 +581,7 @@ const AdminDashboard = ({ setActivePage }) => {
       bio: '',
       image_url: '',
       email: '',
-      password: 'doctor123'
+      password: '1234'
     });
   };
 
@@ -602,7 +602,7 @@ const AdminDashboard = ({ setActivePage }) => {
       specialization: 'Pathologist & Lab Technologist',
       department: 'Pathology & Diagnostic Lab',
       image_url: '',
-      password: 'lab123'
+      password: '1234'
     });
   };
 
@@ -623,7 +623,7 @@ const AdminDashboard = ({ setActivePage }) => {
       designation: 'Accounts & Billing Officer',
       section: 'Hospital Billing & Cash Counter',
       image_url: '',
-      password: 'account123'
+      password: '1234'
     });
   };
 
