@@ -267,31 +267,12 @@ export const sendRegistrationEmail = async (user) => {
       });
       if (ejRes.ok) {
         apiDelivered = true;
+      } else {
+        const errText = await ejRes.text().catch(() => '');
+        console.warn('EmailJS registration email rejected:', ejRes.status, errText);
       }
     } catch (err) {
       console.log('EmailJS registration email failed:', err);
-    }
-  }
-
-  // 2. Fallback to Web3Forms only if EmailJS didn't deliver and email is real
-  if (!apiDelivered && isDeliverableEmail(email)) {
-    try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          access_key: '0cb0bb0e-6f81-4322-8349-f53e3df6a1f8',
-          name: `ShasthoPulse | MediCare Hub (${name})`,
-          email: email,
-          subject: subject,
-          message: bodyText
-        })
-      });
-      if (res.ok) {
-        apiDelivered = true;
-      }
-    } catch (err) {
-      console.log('Online email relay skipped, logging in hospital outbox:', err);
     }
   }
 
