@@ -201,6 +201,28 @@ const isDeliverableEmail = (email) => {
   return true;
 };
 
+export const isEmailAlreadyRegistered = (email) => {
+  const lower = String(email || '').trim().toLowerCase();
+  if (!lower) return false;
+  const reserved = ['admin@medicare.com', 'patient@medicare.com', 'doctor@medicare.com', 'lab@medicare.com', 'accounts@medicare.com'];
+  if (reserved.includes(lower)) return true;
+
+  const keys = [
+    'medicare_registered_users',
+    'medicare_doctors',
+    'medicare_lab_employees',
+    'medicare_accounts_staff'
+  ];
+  return keys.some((k) => {
+    try {
+      const list = JSON.parse(localStorage.getItem(k) || '[]');
+      return Array.isArray(list) && list.some((u) => String(u.email || '').trim().toLowerCase() === lower);
+    } catch {
+      return false;
+    }
+  });
+};
+
 export const sendRegistrationEmail = async (user) => {
   const { subject, bodyText } = formatRegistrationEmail(user);
   const email = (user.email || '').trim();

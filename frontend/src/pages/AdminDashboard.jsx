@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
-import { dispatchRegistrationNotifications } from '../services/notificationService';
+import { dispatchRegistrationNotifications, isEmailAlreadyRegistered } from '../services/notificationService';
 import {
   Users,
   UserCheck,
@@ -294,6 +294,10 @@ const AdminDashboard = ({ setActivePage }) => {
   const handleAddPatientSubmit = (e) => {
     e.preventDefault();
     if (!patientForm.name) return;
+    if (patientForm.email && isEmailAlreadyRegistered(patientForm.email)) {
+      alert(isBn ? 'এই ইমেইল ঠিকানাটি ইতিমধ্যেই অন্য একটি অ্যাকাউন্টে ব্যবহৃত হয়েছে! অনুগ্রহ করে নতুন ইমেইল দিন।' : 'This email address is already registered with another account! Please use a unique email.');
+      return;
+    }
     const nextCode = getNextPatientCode();
     const newPatient = {
       id: Date.now(),
@@ -561,10 +565,14 @@ const AdminDashboard = ({ setActivePage }) => {
   const handleAddDoctorSubmit = (e) => {
     e.preventDefault();
     if (!doctorForm.name || !doctorForm.specialty) return;
-    addDoctor({
+    const res = addDoctor({
       ...doctorForm,
       image_url: resolveAvatar('doctor', doctorForm.gender, doctorForm.image_url)
     });
+    if (res && res.success === false) {
+      alert(isBn ? 'এই ইমেইল ঠিকানাটি ইতিমধ্যেই অন্য একটি অ্যাকাউন্টে ব্যবহৃত হয়েছে! অনুগ্রহ করে নতুন ইমেইল দিন।' : res.message);
+      return;
+    }
     setIsAddDoctorModalOpen(false);
     setDoctorForm({
       name: '',
@@ -588,10 +596,14 @@ const AdminDashboard = ({ setActivePage }) => {
   const handleAddLabSubmit = (e) => {
     e.preventDefault();
     if (!labForm.name) return;
-    addLabEmployee({
+    const res = addLabEmployee({
       ...labForm,
       image_url: resolveAvatar('lab', labForm.gender, labForm.image_url)
     });
+    if (res && res.success === false) {
+      alert(isBn ? 'এই ইমেইল ঠিকানাটি ইতিমধ্যেই অন্য একটি অ্যাকাউন্টে ব্যবহৃত হয়েছে! অনুগ্রহ করে নতুন ইমেইল দিন।' : res.message);
+      return;
+    }
     setIsAddLabModalOpen(false);
     setLabForm({
       name: '',
@@ -609,10 +621,14 @@ const AdminDashboard = ({ setActivePage }) => {
   const handleAddAccountsSubmit = (e) => {
     e.preventDefault();
     if (!accountsForm.name) return;
-    addAccountsStaff({
+    const res = addAccountsStaff({
       ...accountsForm,
       image_url: resolveAvatar('accounts', accountsForm.gender, accountsForm.image_url)
     });
+    if (res && res.success === false) {
+      alert(isBn ? 'এই ইমেইল ঠিকানাটি ইতিমধ্যেই অন্য একটি অ্যাকাউন্টে ব্যবহৃত হয়েছে! অনুগ্রহ করে নতুন ইমেইল দিন।' : res.message);
+      return;
+    }
     setIsAddAccountsModalOpen(false);
     setAccountsForm({
       name: '',

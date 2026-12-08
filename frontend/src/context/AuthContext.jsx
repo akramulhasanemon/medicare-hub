@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { dispatchRegistrationNotifications, sendPasswordResetEmail } from '../services/notificationService';
+import { dispatchRegistrationNotifications, sendPasswordResetEmail, isEmailAlreadyRegistered } from '../services/notificationService';
 
 const AuthContext = createContext(null);
 
@@ -265,12 +265,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (userData) => {
-    // 0. Reserved Admin Email Protection
+    // 0. Reserved Admin & Unique Email Protection
     const emailLower = String(userData.email || '').trim().toLowerCase();
     if (emailLower === 'admin@medicare.com' || emailLower === 'admin' || emailLower.startsWith('admin@')) {
       return { 
         success: false, 
         message: 'This email address is reserved for hospital administration. Please use your personal email address.' 
+      };
+    }
+    if (isEmailAlreadyRegistered(emailLower)) {
+      return {
+        success: false,
+        message: 'This email address is already registered with another account! Please use a unique email address.'
       };
     }
 

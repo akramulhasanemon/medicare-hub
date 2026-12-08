@@ -14,7 +14,7 @@ import {
   initialInvoices
 } from '../data/mockData';
 import { useAuth } from './AuthContext';
-import { dispatchRegistrationNotifications } from '../services/notificationService';
+import { dispatchRegistrationNotifications, isEmailAlreadyRegistered } from '../services/notificationService';
 
 const DataContext = createContext(null);
 
@@ -358,6 +358,9 @@ export const DataProvider = ({ children }) => {
 
   // Doctor CRUD
   const addDoctor = (doctorData) => {
+    if (doctorData.email && isEmailAlreadyRegistered(doctorData.email)) {
+      return { success: false, message: 'This email address is already registered with another account! Please use a unique email.' };
+    }
     const nextCode = getNextDoctorCode();
     const newDoctor = {
       id: Date.now(),
@@ -434,6 +437,9 @@ export const DataProvider = ({ children }) => {
 
   // Lab Employee CRUD
   const addLabEmployee = (employeeData) => {
+    if (employeeData.email && isEmailAlreadyRegistered(employeeData.email)) {
+      return { success: false, message: 'This email address is already registered with another account! Please use a unique email.' };
+    }
     const nextCode = employeeData.employee_code || getNextLabCode();
     const newEmployee = {
       id: Date.now(),
@@ -509,6 +515,9 @@ export const DataProvider = ({ children }) => {
 
   // Accounts Staff CRUD
   const addAccountsStaff = (staffData) => {
+    if (staffData.email && isEmailAlreadyRegistered(staffData.email)) {
+      return { success: false, message: 'This email address is already registered with another account! Please use a unique email.' };
+    }
     const nextCode = staffData.account_code || getNextAccountsCode();
     const newStaff = {
       id: Date.now(),
