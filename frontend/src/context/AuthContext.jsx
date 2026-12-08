@@ -511,15 +511,41 @@ export const AuthProvider = ({ children }) => {
       ? `${localPart.slice(0, 2)}${'*'.repeat(Math.max(2, localPart.length - 2))}@${domainPart}`
       : targetEmail;
 
+    const rawPhone = String(found.phone || '01700000000');
+    const maskedPhone = rawPhone.length >= 6
+      ? `${rawPhone.slice(0, 3)}${'*'.repeat(rawPhone.length - 5)}${rawPhone.slice(-2)}`
+      : rawPhone;
+
     return {
       success: true,
       targetId,
       name: found.name,
       email: targetEmail,
       maskedEmail,
-      otpCode,
+      maskedPhone,
       gmailUrl: emailRes.gmailUrl
     };
+  };
+
+  const verifyResetOtp = (otpInput) => {
+    const saved = localStorage.getItem('medicare_password_reset_otp');
+    if (!saved) {
+      return { success: false, message: 'No active password reset request found. Please request a new code.' };
+    }
+
+    const parsed = JSON.parse(saved);
+    if (Date.now() > parsed.expiresAt) {
+      localStorage.removeItem('medicare_password_reset_otp');
+      return { success: false, message: 'Verification code expired. Please request a new code.' };
+    }
+
+    if (String(otpInput || '').trim() !== String(parsed.otp)) {
+      return { success: false, message: 'Invalid OTP code. Please check your email/SMS and try again.' };
+    }
+
+    parsed.verified = true;
+    localStorage.setItem('medicare_password_reset_otp', JSON.stringify(parsed));
+    return { success: true, targetId: parsed.targetId };
   };
 
   const verifyAndResetPassword = async (otpInput, newPassword) => {
@@ -534,8 +560,8 @@ export const AuthProvider = ({ children }) => {
       return { success: false, message: 'Verification code expired. Please request a new code.' };
     }
 
-    if (String(otpInput || '').trim() !== String(parsed.otp)) {
-      return { success: false, message: 'Invalid verification code. Please check your email and try again.' };
+    if (!parsed.verified && String(otpInput || '').trim() !== String(parsed.otp)) {
+      return { success: false, message: 'OTP verification is required before setting a new password.' };
     }
 
     if (!newPassword || newPassword.length < 4) {
@@ -602,6 +628,7 @@ export const AuthProvider = ({ children }) => {
       register, 
       updateUserProfile,
       requestPasswordReset,
+      verifyResetOtp,
       verifyAndResetPassword,
       logout, 
       isAdmin: user?.role === 'admin',

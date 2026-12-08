@@ -260,18 +260,19 @@ export const dispatchRegistrationNotifications = async (user) => {
 };
 
 /**
- * Send Password Reset Verification Code (OTP) via Email
+ * Send Password Reset Verification Code (OTP) via Automatic Email & SMS
  */
 export const sendPasswordResetEmail = async (targetUser, otpCode) => {
   const email = targetUser.email || 'user@medicare.com';
+  const phone = targetUser.phone || '01700000000';
   const name = targetUser.name || 'Valued Member';
   const id = targetUser.patient_id || targetUser.doctor_code || targetUser.account_code || targetUser.employee_code || 'USER';
-  const subject = `Password Reset Verification Code: ${otpCode} — ShasthoPulse / MediCare Hub`;
+  const subject = `Password Reset OTP: ${otpCode} — ShasthoPulse / MediCare Hub`;
   const bodyText = `Dear ${name},
 
 We received a request to reset the password for your ShasthoPulse / MediCare Hub account (ID: ${id}).
 
-Your 6-Digit Email Verification Code: ${otpCode}
+Your 6-Digit Verification OTP: ${otpCode}
 (This code is valid for 10 minutes.)
 
 If you did not request a password reset, please ignore this email or contact our support desk at +880 1700-000000.
@@ -279,7 +280,32 @@ If you did not request a password reset, please ignore this email or contact our
 Regards,
 ShasthoPulse / MediCare Hub Security Team`;
 
+  const smsMessage = `[ShasthoPulse] Password Reset OTP for ID ${id}: ${otpCode}. Valid for 10 mins. Do not share this code with anyone.`;
+
   let apiDelivered = false;
+  let smsDispatched = false;
+
+  // 1. Try PHP backend mail + SMS if running
+  try {
+    const gatewayConfig = getSmsGatewayConfig();
+    const smsRes = await fetch('http://localhost/medicare-hub/backend/api/send_sms.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone,
+        message: smsMessage,
+        api_key: gatewayConfig.apiKey || '',
+        provider: gatewayConfig.provider || 'bulksmsbd',
+        sender_id: gatewayConfig.senderId || ''
+      })
+    });
+    const smsData = await smsRes.json();
+    if (smsData && smsData.status === 'success') smsDispatched = true;
+  } catch (e) {
+    console.log('Local PHP SMS daemon offline, logging reset SMS locally');
+  }
+
+  // 2. Automatic Web Mail Relay
   try {
     const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
@@ -297,7 +323,10 @@ ShasthoPulse / MediCare Hub Security Team`;
     console.log('Password reset email relay skipped, logged locally:', err);
   }
 
-  const emailRecord = {
+  const timestamp = new Date().toISOString();
+  const timeFormatted = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  saveNotification({
     id: `EMAIL-RESET-${Date.now()}`,
     type: 'email',
     recipient: email,
@@ -308,19 +337,33 @@ ShasthoPulse / MediCare Hub Security Team`;
     body: bodyText,
     status: apiDelivered ? 'Delivered via Web Mail Relay' : 'Sent to Email Outbox',
     sender: 'ShasthoPulse Security <no-reply@medicare-hub.com>',
-    timestamp: new Date().toISOString(),
-    timeFormatted: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  };
+    timestamp,
+    timeFormatted
+  });
 
-  saveNotification(emailRecord);
+  saveNotification({
+    id: `SMS-RESET-${Date.now()}`,
+    type: 'sms',
+    recipient: phone,
+    recipient_name: name,
+    patient_id: id,
+    role: targetUser.role || 'patient',
+    title: 'Password Reset OTP SMS',
+    message: smsMessage,
+    status: smsDispatched ? 'Delivered via Cellular SIM Gateway' : 'Sent to SMS Outbox',
+    timestamp,
+    timeFormatted
+  });
 
   const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 
   return {
     success: true,
     email,
+    phone,
     otpCode,
     gmailUrl,
-    apiDelivered
+    apiDelivered,
+    smsDispatched
   };
 };
