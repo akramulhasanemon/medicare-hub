@@ -1,6 +1,8 @@
-# 🏥 MediCare Hub - Smart Hospital & Healthcare Management System
+# 🏥 ShasthoPulse | স্বাস্থ্য পালস (MediCare Hub)
 
-A modern, full-stack, enterprise-grade healthcare management platform designed for hospitals, diagnostic centers, healthcare providers, and patients. Built with **React 18**, **Tailwind CSS**, **PHP REST API**, and **MySQL**.
+A modern, bilingual (**Bangla & English**), full-stack healthcare & hospital management platform designed for hospitals, diagnostic centers, healthcare providers, and patients. Built with **React 18**, **Tailwind CSS**, **Vite 6**, **PHP REST API**, **MySQL**, **Node.js Mailer**, and **EmailJS**.
+
+> 📘 **বাংলা বিস্তারিত ডকুমেন্টেশন:** প্রজেক্টের সম্পূর্ণ বাংলা গাইড দেখতে [ShasthoPulse_Project_Documentation_Bangla.pdf](./ShasthoPulse_Project_Documentation_Bangla.pdf) ওপেন করুন।
 
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/akramulhasanemon/medicare-hub)
 [![React](https://img.shields.io/badge/React-18.x-cyan?logo=react)](https://react.dev/)
@@ -20,37 +22,33 @@ A modern, full-stack, enterprise-grade healthcare management platform designed f
 - **Digital Health Vitals & Telemetry**: Dynamic live ECG telemetry simulation and comprehensive vitals tracking (Blood Pressure, SpO2, Heart Rate, Blood Sugar, Temperature).
 
 ### 2. 🧪 Pathology & Diagnostic Lab Portal (`LID` / `TID`)
-- **Automated Sequential Test Numbering**: Dedicated test IDs partitioned by investigation category (e.g., CBC: 112233, Creatinine: 112234).
-- **Specimen Life-Cycle Tracking**: Stage tracking for biological samples (Blood, Urine, Serum, Swab) through Collected, Processing, and Completed states.
-- **Comprehensive Diagnostic Catalog**: Standardized hospital investigation battery (29+ clinical tests including CBC with ESR, Serum Creatinine, Lipid Profile, LFT, Dengue NS1, HbA1c, etc.).
-- **Official Pathology Report Generator**: Complete A4-formatted reports with normal reference ranges, critical indicator flags, and pathologist electronic verification.
+- **Automated Sequential Test Numbering**: Dedicated test IDs partitioned by investigation category (e.g., `#112266`, `#112267`), ensuring every paid test from the same invoice appears individually in the Lab queue.
+- **Recent vs Older Archive**: Keeps the active queue focused on recent patient tests (`Recent`) while organizing older pending requests in `Older Archive` and completed reports in `Verified Reports Archive`.
+- **Specimen Life-Cycle Tracking**: Stage tracking for biological samples (Blood, Urine, Serum, Swab) through Pending, Confirmed, and Completed states.
+- **Official Pathology Report Generator**: Dynamic parameter templates (CBC, HbA1c, Serum Creatinine, etc.) with A4-formatted print-ready reports.
 
 ### 3. 💳 Accounts Counter & POS Billing (`AID`)
-- **Universal Multi-Entity Search**: Instant lookup across all hospital identifiers:
-  - `PID` : Patient Profile & Unpaid Tests
-  - `DID` : Doctor Consultation Dues
-  - `TID` : Test / Token Invoice
-  - `AID` : Cashier Staff ID
-- **Smart Discounting**: Pre-configured percentage chips (0%, 5%, 10%, 15%, 20%, 25%, 50%) with dynamic tax and deduction calculation.
-- **Official Hospital Money Receipts**: Print-ready invoices featuring barcodes, cashier stamps, and official "PAID" seals.
-- **Automated Lab Dispatch**: Billing confirmation instantly synchronizes invoices with the Pathology Lab work queue.
+- **Auto-Load Latest Prescription**: Instantly loads consultation fees and prescribed diagnostic tests from the patient's latest prescription.
+- **Recent vs Archive Ledger**: Clean split between recent invoices and full historical ledger archive with instant search.
+- **Smart Discounting & Receipts**: Percentage discount chips, cash/mobile banking methods, print-ready invoices, and instant synchronization with the Lab work queue.
 
 ### 4. 👨‍⚕️ Specialist Doctor Portal (`DID`)
-- **Consultation Schedule Management**: View upcoming appointments, patient queues, and clinical histories.
-- **Digital Prescription Pad**: Prescribe medications, dosage, diagnostic tests, and dietary advice.
-- **Chamber Slip & Clinical Notes**: Quick chamber slips with follow-up instructions and diagnosis details.
+- **Strict Doctor Privacy**: Doctors only view appointments and queues assigned to their own ID/profile.
+- **Digital E-Prescription Pad & Recent/Archive**: Prescribe medications, dosage, and diagnostic tests, with issued prescriptions sorted latest-first into `Recent` and `Archive` views.
 
 ### 5. 💊 Online Pharmacy & Medicine Delivery
 - **Curated Medicine Catalog**: Prescription medications, OTC drugs, wellness items, and personal care essentials.
-- **Cart & Order Checkout**: Simple ordering flow with prescription upload options and doorstep delivery tracking.
+- **Cart & Order Checkout**: Complete ordering flow with receiver, total amount (including delivery), and payment summary.
 
-### 6. 🩺 Interactive Health Tools & Symptom Checker
-- **AI-Guided Symptom Checker**: Interactive questionnaire evaluating symptoms and recommending the right hospital department.
-- **Clinical Calculators**: Body Mass Index (BMI), Daily Caloric Requirements (BMR/TDEE), and Daily Water Intake trackers.
+### 6. 🩺 Interactive Health Tools, Symptom AI & Secured Report Tracker
+- **AI-Guided Symptom Checker & Calculators**: Symptom evaluation with department recommendations plus BMI/health calculators.
+- **Authenticated Quick Report Tracker**: Strictly gated to logged-in users; patients can only search, view, and print reports matching their own `patient_id`.
 
-### 7. 🛡️ Hospital Admin Control Center
-- **Executive Analytics Dashboard**: Real-time overview of revenue, daily appointments, pending lab orders, and department utilization.
-- **Staff & Doctor Directory**: Manage credentials, schedules, and active duty status for physicians, lab technicians, and cashiers.
+### 7. 🛡️ Hospital Admin Control Center (`ADMIN`)
+- **Sticky Sidebar & Bilingual UI**: Organized into *Clinical & Operations* and *Staff & Finance* with full Bangla/English switching.
+- **Universal Hospital Search**: Search across Patients, Doctors, Lab Staff, Accounts Staff, Appointments, Prescriptions, Invoices, and Lab Reports from a single search bar.
+- **Staff & Patient Onboarding**: Create Doctor, Lab, Accounts, and Patient accounts with **Unique Email** enforcement, EmailJS welcome notifications, optional photo upload/URL, and automatic Male/Female avatars.
+- **Clickable Finance Metrics**: Interactive revenue and voucher cards linking directly to detailed billing ledgers.
 
 ---
 
@@ -164,17 +162,17 @@ medicare-hub/
 
 ---
 
-## 🔑 Demo Access Credentials
+## 🔑 Access Credentials & Login Rules
 
-The system provides pre-configured role-based credentials for testing all modules:
+The system enforces strict tab separation between **Patient Login** and **Other Login (Staff & Admin)**, auto-uppercases User IDs, disables browser autofill, and enforces **Unique Email** + **OTP Password Reset**:
 
-| Role / Portal | ID / Access Code | Password / Access Key | Description |
+| Role / Portal | Example ID | Default Password | Login Tab |
 |---|---|---|---|
-| **Patient Portal** | `P01` or `P05` | Direct Login / Phone | Personal health records, lab reports, and appointment history |
-| **Doctor Portal** | `D101` / `D102` | Registered Password | Consultation dashboard, queue management, and digital prescriptions |
-| **Pathology Lab** | `L101` | Registered Password | Sample accessioning, specimen status, and pathology reporting |
-| **Accounts / Billing** | `A101` | Registered Password | Multi-ID search, billing counter POS, discount engine, and receipts |
-| **Hospital Administrator** | `admin@medicare.com` | `admin123` | System oversight, financial metrics, doctor and staff roster |
+| **Patient Portal** | `P01`, `P02`, `P01+` | `1234` | Patient Login |
+| **Doctor Portal** | `D101+` | `1234` | Other Login (Staff & Admin) |
+| **Pathology Lab** | `L101+` | `1234` | Other Login (Staff & Admin) |
+| **Accounts / Billing** | `A101+` | `1234` | Other Login (Staff & Admin) |
+| **Hospital Administrator** | `ADMIN` | `admin123` | Other Login (Staff & Admin) |
 
 ---
 
