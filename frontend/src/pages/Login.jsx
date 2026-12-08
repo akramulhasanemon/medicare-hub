@@ -450,9 +450,9 @@ const Login = ({ setActivePage }) => {
                     onFocus={() => setFormUnlocked(true)}
                     required
                     value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
+                    onChange={(e) => setIdentifier(e.target.value.toUpperCase())}
                     placeholder={isBn ? 'আপনার ইউজার আইডি লিখুন' : 'Enter your User ID'}
-                    className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all font-mono text-slate-800 dark:text-slate-100"
+                    className="w-full text-xs sm:text-sm px-4 py-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all font-mono uppercase text-slate-800 dark:text-slate-100"
                   />
                 </div>
               </div>
