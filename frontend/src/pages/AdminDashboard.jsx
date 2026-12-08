@@ -126,6 +126,7 @@ const AdminDashboard = ({ setActivePage }) => {
   const [activeTab, setActiveTab] = useState('appointments'); // 'appointments' | 'doctors' | 'pharmacy' | 'lab' | 'ambulance' | 'lab_employees' | 'accounts_section'
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [globalSearchQuery, setGlobalSearchQuery] = useState('');
 
   // Note editing state for an appointment
   const [editingNoteId, setEditingNoteId] = useState(null);
@@ -817,6 +818,250 @@ const AdminDashboard = ({ setActivePage }) => {
               {isBn ? 'লাইভ সমন্বিত বিলিং' : 'Live Combined Billing'}
             </div>
           </div>
+        </div>
+
+        {/* GLOBAL UNIVERSAL SEARCH SYSTEM (Search anyone by ID, Name, Phone, or Email) */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-2xl bg-cyan-50 text-cyan-700 flex items-center justify-center shrink-0">
+                <Search className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-900">
+                  {isBn ? 'ইউনিভার্সাল সার্চ (আইডি বা নাম দিয়ে সবাইকে খুঁজুন)' : 'Universal Hospital Search (Search Everyone by ID or Name)'}
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  {isBn
+                    ? 'যেকোনো রোগী (P01+), ডাক্তার (D101+), ল্যাব কর্মী (L101+), অ্যাকাউন্টস (A101+), অ্যাপয়েন্টমেন্ট বা ভাউচার একসাথে খুঁজুন।'
+                    : 'Instantly find any Patient (P01+), Doctor (D101+), Lab Staff (L101+), Accounts Officer (A101+), Appointment, Lab Test, or Voucher.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="relative flex-1 max-w-xl">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={globalSearchQuery}
+                onChange={(e) => setGlobalSearchQuery(e.target.value)}
+                placeholder={isBn ? 'আইডি, নাম, মোবাইল নম্বর বা ইমেইল লিখুন (যেমন: P01, D101, Akramul)...' : 'Search by ID, Name, Phone, or Email (e.g. P01, D101, John)...'}
+                className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white transition-all"
+              />
+              {globalSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setGlobalSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-600 p-1"
+                  title={isBn ? 'ক্লিয়ার করুন' : 'Clear search'}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Global Search Results Dropdown / Panel */}
+          {globalSearchQuery.trim() !== '' && (() => {
+            const q = globalSearchQuery.trim().toLowerCase();
+            const results = [];
+
+            // 1. Patients
+            patientsList.forEach(p => {
+              const pid = String(p.patient_id || '').toLowerCase();
+              if (
+                pid.includes(q) ||
+                String(p.name || '').toLowerCase().includes(q) ||
+                String(p.phone || '').toLowerCase().includes(q) ||
+                String(p.email || '').toLowerCase().includes(q)
+              ) {
+                results.push({
+                  key: `pat-${p.patient_id || p.id}`,
+                  badge: isBn ? 'রোগী' : 'Patient',
+                  badgeClass: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                  code: p.patient_id || `P${p.id}`,
+                  title: p.name,
+                  subtitle: `${p.phone || 'N/A'} • ${p.email || 'No email'} • ${p.blood_group || 'O+'}`,
+                  targetTab: 'patients'
+                });
+              }
+            });
+
+            // 2. Doctors
+            doctors.forEach(d => {
+              const dcode = String(d.doctor_code || `D${d.id}`).toLowerCase();
+              if (
+                dcode.includes(q) ||
+                String(d.name || '').toLowerCase().includes(q) ||
+                String(d.specialty || '').toLowerCase().includes(q) ||
+                String(d.phone || '').toLowerCase().includes(q)
+              ) {
+                results.push({
+                  key: `doc-${d.id}`,
+                  badge: isBn ? 'ডাক্তার' : 'Doctor',
+                  badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+                  code: d.doctor_code || `D${d.id}`,
+                  title: d.name,
+                  subtitle: `${d.specialty || ''} • ৳${d.consultation_fee || 0} • ${d.phone || ''}`,
+                  targetTab: 'doctors'
+                });
+              }
+            });
+
+            // 3. Lab Employees
+            labEmployees.forEach(l => {
+              const lcode = String(l.employee_code || `L${l.id}`).toLowerCase();
+              if (
+                lcode.includes(q) ||
+                String(l.name || '').toLowerCase().includes(q) ||
+                String(l.department || '').toLowerCase().includes(q) ||
+                String(l.phone || '').toLowerCase().includes(q)
+              ) {
+                results.push({
+                  key: `labemp-${l.id}`,
+                  badge: isBn ? 'ল্যাব কর্মী' : 'Lab Staff',
+                  badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+                  code: l.employee_code || `L${l.id}`,
+                  title: l.name,
+                  subtitle: `${l.designation || l.department || 'Lab'} • ${l.phone || ''}`,
+                  targetTab: 'lab_employees'
+                });
+              }
+            });
+
+            // 4. Accounts Staff
+            accountsStaff.forEach(a => {
+              const acode = String(a.account_code || `A${a.id}`).toLowerCase();
+              if (
+                acode.includes(q) ||
+                String(a.name || '').toLowerCase().includes(q) ||
+                String(a.designation || '').toLowerCase().includes(q) ||
+                String(a.phone || '').toLowerCase().includes(q)
+              ) {
+                results.push({
+                  key: `acc-${a.id}`,
+                  badge: isBn ? 'অ্যাকাউন্টস' : 'Accounts',
+                  badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                  code: a.account_code || `A${a.id}`,
+                  title: a.name,
+                  subtitle: `${a.designation || 'Accounts'} • ${a.phone || ''}`,
+                  targetTab: 'account_employees'
+                });
+              }
+            });
+
+            // 5. Appointments
+            appointments.forEach(app => {
+              if (
+                String(app.id || '').toLowerCase().includes(q) ||
+                String(app.patient_name || '').toLowerCase().includes(q) ||
+                String(app.patient_phone || '').toLowerCase().includes(q) ||
+                String(app.doctor_name || '').toLowerCase().includes(q)
+              ) {
+                results.push({
+                  key: `app-${app.id}`,
+                  badge: isBn ? 'অ্যাপয়েন্টমেন্ট' : 'Appointment',
+                  badgeClass: 'bg-slate-200 text-slate-800 border-slate-300',
+                  code: `#${app.id}`,
+                  title: `${app.patient_name} → ${app.doctor_name}`,
+                  subtitle: `${app.appointment_date} (${app.appointment_time}) • ${app.status}`,
+                  targetTab: 'appointments'
+                });
+              }
+            });
+
+            // 6. Lab Bookings
+            labBookings.forEach(b => {
+              if (
+                String(b.id || '').toLowerCase().includes(q) ||
+                String(b.test_number || '').toLowerCase().includes(q) ||
+                String(b.patient_id || '').toLowerCase().includes(q) ||
+                String(b.patient_name || '').toLowerCase().includes(q) ||
+                String(b.package_name || '').toLowerCase().includes(q)
+              ) {
+                results.push({
+                  key: `labb-${b.id}`,
+                  badge: isBn ? 'ল্যাব টেস্ট' : 'Lab Test',
+                  badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+                  code: b.test_number ? `#${b.test_number}` : b.id,
+                  title: `${b.package_name || 'Lab Test'} (${b.patient_name})`,
+                  subtitle: `PID: ${b.patient_id || 'N/A'} • ৳${b.price} • ${b.status}`,
+                  targetTab: 'lab'
+                });
+              }
+            });
+
+            // 7. Invoices / Vouchers
+            allInvoices.forEach(inv => {
+              if (
+                String(inv.invoice_code || '').toLowerCase().includes(q) ||
+                String(inv.patient_id || '').toLowerCase().includes(q) ||
+                String(inv.patient_name || '').toLowerCase().includes(q) ||
+                String(inv.cashier_code || '').toLowerCase().includes(q)
+              ) {
+                results.push({
+                  key: `inv-${inv.invoice_code || inv.id}`,
+                  badge: isBn ? 'ভাউচার' : 'Voucher',
+                  badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+                  code: inv.invoice_code,
+                  title: `${inv.patient_name} (${inv.patient_id || 'P01'})`,
+                  subtitle: `৳${Number(inv.total_amount || 0).toLocaleString()} • Cashier: ${inv.cashier_code || 'A101'}`,
+                  targetTab: 'accounts_section'
+                });
+              }
+            });
+
+            return (
+              <div className="pt-3 border-t border-slate-100 space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+                  <span>
+                    {isBn
+                      ? `মোট ${results.length}টি ফলাফল পাওয়া গেছে`
+                      : `Found ${results.length} matching record(s) across all departments`}
+                  </span>
+                </div>
+
+                {results.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                    {isBn ? `"${globalSearchQuery}" এর জন্য কোনো তথ্য পাওয়া যায়নি।` : `No records found matching "${globalSearchQuery}".`}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto pr-1">
+                    {results.slice(0, 30).map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(item.targetTab);
+                        }}
+                        className="p-3 rounded-2xl bg-slate-50 hover:bg-cyan-50/60 border border-slate-200 hover:border-cyan-300 text-left transition-all flex items-start justify-between gap-2.5 group"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${item.badgeClass}`}>
+                              {item.badge}
+                            </span>
+                            <span className="font-mono font-black text-[11px] text-slate-800 bg-white px-1.5 py-0.5 rounded border border-slate-200">
+                              {item.code}
+                            </span>
+                          </div>
+                          <div className="font-bold text-xs text-slate-900 truncate group-hover:text-cyan-800">
+                            {item.title}
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate">
+                            {item.subtitle}
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-bold text-cyan-600 shrink-0 mt-1">
+                          {isBn ? 'দেখুন →' : 'View →'}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Sidebar + Main Content Layout */}
