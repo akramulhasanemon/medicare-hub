@@ -302,6 +302,43 @@ ShasthoPulse / MediCare Hub Security Team`;
     console.log('Node SMTP mailer server not running on port 5000');
   }
 
+  // 0b. Try EmailJS REST API if Service ID & Template ID are configured
+  const emailJsConfig = JSON.parse(localStorage.getItem('medicare_emailjs_config') || '{}');
+  const emailJsPublicKey = emailJsConfig.publicKey || 'cByh7z8FCmT-10rbj';
+  const emailJsServiceId = emailJsConfig.serviceId || 'service_xuz8s1b';
+  const emailJsTemplateId = emailJsConfig.templateId || 'template_pu3bb1s';
+
+  if (!smtpDelivered && emailJsServiceId && emailJsTemplateId && emailJsPublicKey) {
+    try {
+      const ejRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: emailJsServiceId,
+          template_id: emailJsTemplateId,
+          user_id: emailJsPublicKey,
+          template_params: {
+            to_email: email,
+            to_name: name,
+            email: email,
+            name: name,
+            user_id: id,
+            otp_code: otpCode,
+            title: subject,
+            subject: subject,
+            message: bodyText
+          }
+        })
+      });
+      if (ejRes.ok) {
+        smtpDelivered = true;
+        apiDelivered = true;
+      }
+    } catch (e) {
+      console.log('EmailJS send failed:', e);
+    }
+  }
+
   // 1. Try PHP backend mail + SMS if running
   try {
     const gatewayConfig = getSmsGatewayConfig();
