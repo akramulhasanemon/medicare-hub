@@ -283,7 +283,24 @@ ShasthoPulse / MediCare Hub Security Team`;
   const smsMessage = `[ShasthoPulse] Password Reset OTP for ID ${id}: ${otpCode}. Valid for 10 mins. Do not share this code with anyone.`;
 
   let apiDelivered = false;
+  let smtpDelivered = false;
   let smsDispatched = false;
+
+  // 0. Try real Node.js Gmail SMTP Mailer Server (http://localhost:5000/api/send-otp)
+  try {
+    const smtpRes = await fetch('http://localhost:5000/api/send-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: email, name, userId: id, otpCode })
+    });
+    const smtpData = await smtpRes.json();
+    if (smtpRes.ok && smtpData.status === 'success') {
+      smtpDelivered = true;
+      apiDelivered = true;
+    }
+  } catch (e) {
+    console.log('Node SMTP mailer server not running on port 5000');
+  }
 
   // 1. Try PHP backend mail + SMS if running
   try {
@@ -364,6 +381,7 @@ ShasthoPulse / MediCare Hub Security Team`;
     otpCode,
     gmailUrl,
     apiDelivered,
+    smtpDelivered,
     smsDispatched
   };
 };

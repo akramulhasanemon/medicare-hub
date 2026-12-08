@@ -523,6 +523,7 @@ export const AuthProvider = ({ children }) => {
       email: targetEmail,
       maskedEmail,
       maskedPhone,
+      smtpDelivered: emailRes.smtpDelivered,
       gmailUrl: emailRes.gmailUrl
     };
   };

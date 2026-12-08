@@ -1,0 +1,12 @@
+{
+  "name": "medicare-mailer",
+  "version": "1.0.0",
+  "description": "Lightweight Node.js Gmail SMTP OTP Mailer for ShasthoPulse / MediCare Hub",
+  "main": "mailer-server.js",
+  "scripts": {
+    "start": "node mailer-server.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}

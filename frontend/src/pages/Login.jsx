@@ -752,19 +752,29 @@ const Login = ({ setActivePage }) => {
 
               {forgotStep === 'verify_otp' && forgotMeta && (
                 <form onSubmit={handleVerifyOtpStep} className="space-y-4 text-xs">
-                  <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5">
-                    <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className={`p-3.5 rounded-2xl border space-y-1.5 ${
+                    forgotMeta.smtpDelivered
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'
+                      : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'
+                  }`}>
+                    <div className={`flex items-center gap-2 font-bold ${
+                      forgotMeta.smtpDelivered ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'
+                    }`}>
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
                       <span>
-                        {isBn
-                          ? `অটোমেটিক ওটিপি পাঠানো হয়েছে!`
-                          : `OTP automatically dispatched!`}
+                        {forgotMeta.smtpDelivered
+                          ? (isBn ? `আপনার Gmail (${forgotMeta.maskedEmail})-এ ওটিপি পাঠানো হয়েছে!` : `OTP sent to your Gmail (${forgotMeta.maskedEmail})!`)
+                          : (isBn ? `Gmail SMTP কনফিগার করা নেই` : `Gmail SMTP Not Configured Yet`)}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {isBn
-                        ? `আপনার ইমেইল (${forgotMeta.maskedEmail}) এবং মোবাইল (${forgotMeta.maskedPhone})-এ ৬-সংখ্যার গোপন ওটিপি পাঠানো হয়েছে। কোডটি যাচাই করার পর নতুন পাসওয়ার্ড সেট করতে পারবেন।`
-                        : `A 6-digit OTP has been sent to your email (${forgotMeta.maskedEmail}) and phone (${forgotMeta.maskedPhone}). Verify the OTP to set a new password.`}
+                      {forgotMeta.smtpDelivered
+                        ? (isBn
+                            ? `আপনার ইমেইল (${forgotMeta.maskedEmail}) ইনবক্স চেক করে ৬-সংখ্যার ওটিপি লিখুন।`
+                            : `Check your Gmail inbox (${forgotMeta.maskedEmail}) and enter the 6-digit OTP below.`)
+                        : (isBn
+                            ? `রিয়েল Gmail ইনবক্সে ওটিপি পেতে backend/.env ফাইলে আপনার Gmail ও 16-digit App Password সেট করে "node backend/mailer-server.js" চালু করুন।`
+                            : `To receive real OTP emails in Gmail, add your Gmail & 16-digit App Password in backend/.env and run "node backend/mailer-server.js".`)}
                     </p>
                   </div>
 
